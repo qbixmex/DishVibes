@@ -1,4 +1,4 @@
-import { Montserrat, Open_Sans, Roboto_Mono} from "next/font/google";
+import { Montserrat, Open_Sans, Roboto_Mono } from "next/font/google";
 
 export const montserrat = Montserrat({
   variable: "--font-heading",
