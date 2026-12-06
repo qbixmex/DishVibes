@@ -1,13 +1,13 @@
-import type { FC, ReactNode } from 'react';
-import { ThemeProvider } from 'next-themes';
-import { Toaster } from 'sonner';
-import { OrderHydrator } from '@/shared/components/order-hydrator';
+import type { FC, ReactNode } from "react";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { ThemeProvider } from "next-themes";
+import { Toaster } from "sonner";
 
-type Props = Readonly<{ children: ReactNode; }>;
+type Props = Readonly<{ children: ReactNode }>;
 
-export const Providers: FC<Props> = ({ children }) => {
+export const AdminProviders: FC<Props> = ({ children }) => {
   return (
-    <>
+    <TooltipProvider>
       <ThemeProvider
         attribute="class"
         defaultTheme="system"
@@ -15,7 +15,6 @@ export const Providers: FC<Props> = ({ children }) => {
         disableTransitionOnChange
       >
         {children}
-        <OrderHydrator />
       </ThemeProvider>
       <Toaster
         position="top-right"
@@ -24,6 +23,6 @@ export const Providers: FC<Props> = ({ children }) => {
         duration={3000}
         theme='system'
       />
-    </>
+    </TooltipProvider>
   );
 };

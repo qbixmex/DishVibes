@@ -1,0 +1,29 @@
+@reference "#globals";
+
+.header {
+  display: flex;
+  height: var(--header-height);
+  flex-shrink: 0;
+  align-items: center;
+  gap: --spacing(2);
+  border-bottom-style: var(--tw-border-style);
+  border-bottom-width: 1px;
+
+  @apply
+    transition-[width,height]
+    ease-linear
+    group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height);
+}
+
+.wrapper {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: --spacing(1);
+  padding-inline: --spacing(4);
+
+  @variant lg {
+    gap: --spacing(2);
+    padding-inline: --spacing(6);
+  }
+}

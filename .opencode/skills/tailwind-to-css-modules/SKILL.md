@@ -18,7 +18,7 @@ Move inline Tailwind utilities out of JSX and into a co-located
 
 - Co-locate `styles.module.css` next to the component (e.g.
   `content-images/index.tsx` + `content-images/styles.module.css`).
-- First line of every CSS module: `@reference "#globals.css";`
+- First line of every CSS module: `@reference "#globals";`
 - Import with single quotes: `import styles from './styles.module.css';`
   (the repo ESLint enforces `@stylistic/quotes`).
 - Class names are **camelCase** and describe intent, not appearance.

@@ -1,7 +1,6 @@
 import type { FC } from "react";
 import { montserrat, openSans, robotoMono } from "./fonts";
 import { cn } from "@/lib/utils";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
 const cssClasses = [
@@ -22,7 +21,7 @@ const RootLayout: FC<Props> = ({ children }) => {
       suppressHydrationWarning
     >
       <body>
-        <TooltipProvider>{children}</TooltipProvider>
+        {children}
       </body>
     </html>
   );
