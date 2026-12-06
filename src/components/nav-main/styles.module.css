@@ -1,0 +1,35 @@
+@reference "#globals";
+
+.groupContent {
+  display: flex;
+  flex-direction: column;
+  gap: --spacing(2);
+}
+
+.quickCreateItem {
+  display: flex;
+  align-items: center;
+  gap: --spacing(2);
+}
+
+.quickCreateButton {
+  min-width: --spacing(8);
+  background-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+  transition-duration: 200ms;
+  transition-timing-function: linear;
+
+  @variant hover {
+    background-color: --alpha(var(--color-primary) / 90%);
+    color: var(--color-primary-foreground);
+  }
+
+  @variant active {
+    background-color: --alpha(var(--color-primary) / 90%);
+    color: var(--color-primary-foreground);
+  }
+}
+
+.inboxButton {
+  @apply size-8 group-data-[collapsible=icon]:opacity-0;
+}

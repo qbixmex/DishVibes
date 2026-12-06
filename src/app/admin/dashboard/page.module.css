@@ -1,0 +1,9 @@
+@reference "#globals";
+
+.sectionPlaceholder {
+  border-radius: var(--radius-xl);
+  background-color: --alpha(var(--color-muted) / 50%);
+  border: 1px solid --alpha(var(--color-muted-foreground) / 20%);
+
+  @apply aspect-video;
+}
