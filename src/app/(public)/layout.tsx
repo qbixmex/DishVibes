@@ -5,11 +5,11 @@ import { MainNavigation } from "./(components)/main-navigation/main-navigation";
 import { SearchDish } from "./(components)/search-dish";
 import { Orders } from "./(components)/orders";
 import { SignInOut } from "./(components)/sign-in-out";
-import { ThemeSwitcher } from "./(components)/theme-switcher";
-import styles from "./layout.module.css";
-import { Providers } from "./providers";
+import { ThemeSwitcher } from "@/shared/components/theme-switcher";
+import { PublicProviders } from "./public-providers";
 import { MobileMenu } from "./(components)/main-navigation/mobile-menu";
 import { FooterSection } from "./(components)/footer-section";
+import styles from "./layout.module.css";
 
 export const metadata: Metadata = {
   title: "Dish Vibes",
@@ -20,7 +20,7 @@ type Props = Readonly<LayoutProps<"/">>;
 
 const PublicLayout: FC<Props> = ({ children }) => {
   return (
-    <Providers>
+    <PublicProviders>
       <div className={styles.layout}>
         <header className={styles.header}>
           <nav className={styles.topNav}>
@@ -46,7 +46,7 @@ const PublicLayout: FC<Props> = ({ children }) => {
           <FooterSection />
         </footer>
       </div>
-    </Providers>
+    </PublicProviders>
   );
 };
 
