@@ -28,7 +28,7 @@ describe('Tests on updateUserStateAction', () => {
     expect(stored?.isActive).toBe(false);
 
     expect(mockUpdateTag).toHaveBeenCalledWith('admin-users');
-    expect(mockUpdateTag).toHaveBeenCalledWith('admin-user');
+    expect(mockUpdateTag).toHaveBeenCalledWith('admin-user-usr_0002');
   });
 
   test('Should fail when the user does not exist', async () => {

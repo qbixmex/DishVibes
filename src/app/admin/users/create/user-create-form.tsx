@@ -37,14 +37,19 @@ export const UserCreateForm: FC = () => {
             size="lg"
             disabled={form.formState.isSubmitting}
           >
-            {form.formState.isSubmitting
-              ? (
-                <span className={styles.submitContent}>
-                  Creating
-                  <Loader2 className={styles.spinner} aria-hidden="true" />
-                </span>
-              )
-              : 'create user'}
+            {
+              form.formState.isSubmitting
+                ? (
+                  <span className={styles.submitContent}>
+                    Creating
+                    <Loader2
+                      className={styles.spinner}
+                      aria-hidden="true"
+                    />
+                  </span>
+                )
+                : 'create'
+            }
           </Button>
         </div>
       </form>

@@ -5,6 +5,7 @@ export type { CacheInput, ResponseFetchAction } from './fetch-users-cached';
 export { fetchUserApi } from './fetch-user.api';
 export type { FetchUserApiResult } from './fetch-user.api';
 export { fetchUserCached } from './fetch-user-cached';
+export { USERS_CACHE_TAG, userCacheTag } from './cache-tags';
 export { createUserApi } from './create-user.api';
 export type { CreateUserApiInput, CreateUserApiResult } from './create-user.api';
 export { deleteUserApi } from './delete-user.api';

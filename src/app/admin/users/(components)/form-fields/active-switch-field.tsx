@@ -14,14 +14,24 @@ export const ActiveSwitchField: FC = () => {
       name="isActive"
       control={control}
       render={({ field }) => (
-        <Field orientation="horizontal" className={styles.switchRow}>
-          <FieldLabel htmlFor="user-active">Active</FieldLabel>
-          <Switch
-            id="user-active"
-            checked={field.value ?? false}
-            onCheckedChange={field.onChange}
-          />
-        </Field>
+        <div className={styles.fieldLayout}>
+          <Field
+            orientation="horizontal"
+            className={styles.switchRow}
+          >
+            <FieldLabel
+              htmlFor="user-active"
+              className={styles.switchLabel}
+            >
+              active
+            </FieldLabel>
+            <Switch
+              id="user-active"
+              checked={field.value ?? false}
+              onCheckedChange={field.onChange}
+            />
+          </Field>
+        </div>
       )}
     />
   );

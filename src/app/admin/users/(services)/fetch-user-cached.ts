@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from 'next/cache';
 import { fetchUserApi } from './fetch-user.api';
+import { userCacheTag } from './cache-tags';
 import type { User } from './fetch-users.api';
 
 export type CacheInput = Readonly<{ id: string }>;
@@ -16,7 +17,7 @@ export const fetchUserCached = async ({
   'use cache';
 
   cacheLife('max');
-  cacheTag('admin-user');
+  cacheTag(userCacheTag(id));
 
   return fetchUserApi(id);
 };

@@ -53,7 +53,7 @@ describe('Tests on createUserAction', () => {
     expect(stored?.isActive).toBe(true);
 
     expect(mockUpdateTag).toHaveBeenCalledWith('admin-users');
-    expect(mockUpdateTag).toHaveBeenCalledWith('admin-user');
+    expect(mockUpdateTag).toHaveBeenCalledTimes(1);
   });
 
   test('Should reject a duplicate email', async () => {
