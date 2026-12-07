@@ -1,4 +1,4 @@
-import { removeUser } from './users.db';
+import { removeUser } from './users.repository';
 
 export type DeleteUserApiResult = Promise<{
   ok: boolean;
@@ -9,19 +9,27 @@ export type DeleteUserApiResult = Promise<{
 export const deleteUserApi = async (
   userId: string,
 ): DeleteUserApiResult => {
-  const deleted = await removeUser(userId);
+  try {
+    const deleted = await removeUser(userId);
 
-  if (!deleted) {
+    if (!deleted) {
+      return {
+        ok: false,
+        message: 'User not found',
+        statusCode: 404,
+      };
+    }
+
+    return {
+      ok: true,
+      statusCode: 200,
+      message: 'User deleted successfully',
+    };
+  } catch {
     return {
       ok: false,
-      message: 'User not found',
-      statusCode: 404,
+      message: 'User could not be deleted',
+      statusCode: 500,
     };
   }
-
-  return {
-    ok: true,
-    statusCode: 200,
-    message: 'User deleted successfully',
-  };
 };

@@ -7,10 +7,21 @@ datasource db {
   provider = "postgresql"
 }
 
+enum UserRole {
+  user
+  admin
+}
+
 model User {
-  id        String   @id @default(cuid())
-  name      String?  @db.VarChar(100)
-  email     String   @unique
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id            String     @id @default(cuid())
+  name          String?    @db.VarChar(100)
+  username      String?    @unique @db.VarChar(100)
+  email         String     @unique @db.VarChar(120)
+  emailVerified Boolean    @default(false)
+  imageUrl      String?    @db.VarChar(500)
+  passwordHash  String?    @db.VarChar(255)
+  roles         UserRole[] @default([user])
+  isActive      Boolean    @default(true)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
 }
