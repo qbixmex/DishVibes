@@ -5,7 +5,58 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 First, run the development server:
 
 ```bash
-bun dev
+bun run dev
+```
+
+## Scripts
+
+| Script | Description |
+| --- | --- |
+| `bun run dev` | Start the development server at http://localhost:3000. |
+| `bun run build` | Create a production build. |
+| `bun run start` | Serve the production build. |
+| `bun run lint` | Run ESLint over the project. |
+| `bun run type-check` | Type-check the project with `tsc --noEmit`. |
+| `bun run test` | Run the Vitest suite once. |
+| `bun run test:watch` | Run Vitest in watch mode. |
+| `bun run test:ui` | Open the Vitest UI. |
+| `bun run db:generate` | Generate Prisma Client. |
+| `bun run db:migrate` | Create and apply a new migration (`bun run db:migrate --name <name>`). |
+| `bun run db:push` | Push the schema to the database without creating a migration. |
+| `bun run db:deploy` | Apply pending migrations. |
+| `bun run db:status` | Show the status of the migrations. |
+| `bun run db:seed` | Seed the database with the demo data. |
+| `bun run db:reset` | Drop the database, reapply every migration and run the seed. |
+| `bun run db:studio` | Open Prisma Studio in the browser. |
+
+`postinstall` runs `prisma generate` automatically, so `.env` must exist before
+installing the dependencies.
+
+## Testing
+
+Run the whole suite once:
+
+```bash
+bun run test
+```
+
+Watch mode and the interactive UI:
+
+```bash
+bun run test:watch
+bun run test:ui
+```
+
+Tests live in `src/tests` and mirror the app structure. Server actions are
+tested by mocking the services in `(services)`, while the services and the
+Prisma repository mock `@/lib/prisma`.
+
+Before pushing, run the full set of checks:
+
+```bash
+bun run lint
+bun run type-check
+bun run test
 ```
 
 ## Environment
@@ -20,8 +71,7 @@ cp .env.example .env
 `DATABASE_URL` is used by Prisma. Both must point to the same database and
 credentials.
 
-Then install the dependencies with `bun install`. The `postinstall` hook
-generates Prisma Client, so `.env` must exist first.
+Then install the dependencies with `bun install`.
 
 ## Docker
 
