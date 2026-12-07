@@ -1,4 +1,5 @@
-const { mockUpdateTag } = vi.hoisted(() => ({
+const { mockDeleteUserApi, mockUpdateTag } = vi.hoisted(() => ({
+  mockDeleteUserApi: vi.fn(),
   mockUpdateTag: vi.fn(),
 }));
 
@@ -8,27 +9,41 @@ vi.mock('next/cache', () => ({
   updateTag: mockUpdateTag,
 }));
 
+vi.mock('@/app/admin/users/(services)', () => ({
+  deleteUserApi: mockDeleteUserApi,
+  USERS_CACHE_TAG: 'admin-users',
+  userCacheTag: (id: string) => `admin-user-${id}`,
+}));
+
 import { deleteUserAction } from '@/app/admin/users/(actions)/delete-user.action';
-import { findUserById, resetUsersDb } from '@/app/admin/users/(services)/users.db';
 
 describe('Tests on deleteUserAction', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    resetUsersDb();
+    mockDeleteUserApi.mockResolvedValue({
+      ok: true,
+      statusCode: 200,
+      message: 'User deleted successfully',
+    });
   });
 
   test('Should delete a user and invalidate the users cache', async () => {
     const response = await deleteUserAction('usr_0001');
 
+    expect(mockDeleteUserApi).toHaveBeenCalledWith('usr_0001');
     expect(response.ok).toBe(true);
     expect(response.message).toBe('User deleted successfully');
-    expect(await findUserById('usr_0001')).toBeNull();
-
     expect(mockUpdateTag).toHaveBeenCalledWith('admin-users');
     expect(mockUpdateTag).toHaveBeenCalledWith('admin-user-usr_0001');
   });
 
-  test('Should fail when the user does not exist', async () => {
+  test('Should not invalidate the cache when the user does not exist', async () => {
+    mockDeleteUserApi.mockResolvedValue({
+      ok: false,
+      message: 'User not found',
+      statusCode: 404,
+    });
+
     const response = await deleteUserAction('missing');
 
     expect(response.ok).toBe(false);

@@ -1,27 +1,41 @@
-vi.mock('next/cache', () => ({
-  cacheLife: vi.fn(),
-  cacheTag: vi.fn(),
-  updateTag: vi.fn(),
+const { mockFetchUserCached } = vi.hoisted(() => ({
+  mockFetchUserCached: vi.fn(),
+}));
+
+vi.mock('@/app/admin/users/(services)', () => ({
+  fetchUserCached: mockFetchUserCached,
 }));
 
 import { fetchUserAction } from '@/app/admin/users/(actions)/fetch-user.action';
-import { resetUsersDb } from '@/app/admin/users/(services)/users.db';
+import { usersMock } from '../mocks/users.mock';
+
+const user = usersMock[0];
 
 describe('Tests on fetchUserAction', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    resetUsersDb();
+    mockFetchUserCached.mockResolvedValue({
+      ok: true,
+      message: 'User fetched successfully',
+      user,
+    });
   });
 
   test('Should fetch a user by id', async () => {
-    const response = await fetchUserAction('usr_0004');
+    const response = await fetchUserAction(user.id);
 
+    expect(mockFetchUserCached).toHaveBeenCalledWith({ id: user.id });
     expect(response.ok).toBe(true);
-    expect(response.user?.email).toBe('sofia.martinez@dishvibes.com');
-    expect(response.user?.roles).toEqual(['admin', 'user']);
+    expect(response.user).toEqual(user);
   });
 
-  test('Should fail when the user does not exist', async () => {
+  test('Should forward a failure result from the service', async () => {
+    mockFetchUserCached.mockResolvedValue({
+      ok: false,
+      message: 'User with id "missing" was not found',
+      user: null,
+    });
+
     const response = await fetchUserAction('missing');
 
     expect(response.ok).toBe(false);

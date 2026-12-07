@@ -1,6 +1,6 @@
 'use server';
 
-import { fetchUserCached } from '../(services)/fetch-user-cached';
+import { fetchUserCached } from '../(services)';
 import type { ResponseFetchAction } from '../(services)/fetch-user-cached';
 
 /**
