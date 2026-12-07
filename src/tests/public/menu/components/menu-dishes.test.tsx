@@ -17,7 +17,7 @@ vi.mock('@/app/(public)/menu/(components)/dishes-grid', () => ({
 }));
 
 vi.mock('@/shared/components/pagination', () => ({
-  default: ({ totalPages }: { totalPages: number }) => (
+  Pagination: ({ totalPages }: { totalPages: number }) => (
     <nav data-testid="pagination">pages:{totalPages}</nav>
   ),
 }));

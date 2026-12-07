@@ -1,0 +1,81 @@
+@reference "#globals";
+
+.page {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  padding: --spacing(4);
+
+  @variant lg {
+    padding: --spacing(6);
+  }
+}
+
+.card {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+}
+
+.title {
+  font-size: var(--text-2xl);
+  line-height: var(--text-2xl--line-height);
+  font-weight: 700;
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: --spacing(5);
+
+  @variant xl {
+    flex-direction: row;
+    gap: --spacing(10);
+  }
+}
+
+.profileImageWrapper {
+  position: relative;
+  width: 100%;
+  max-width: 512px;
+  height: auto;
+  aspect-ratio: 1;
+  border: 1px solid --alpha(var(--color-muted-foreground) / 30%);
+  border-radius: var(--radius-3xl);
+  overflow: hidden;
+  background-color: var(--color-muted);
+}
+
+.avatarImage {
+  width: 100%;
+  max-width: 512px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: center;
+}
+
+.profileIcon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 90%;
+  height: 90%;
+  stroke-width: 1;
+  color: var(--color-muted-foreground);
+}
+
+.roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: --spacing(2);
+}
+
+.role {
+  text-transform: capitalize;
+}
+
+.label {
+  width: --spacing(44);
+  font-weight: 500;
+}

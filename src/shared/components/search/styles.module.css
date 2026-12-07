@@ -1,0 +1,63 @@
+@reference "#globals";
+
+.wrapper {
+  position: relative;
+  display: flex;
+  flex: 1 1 0%;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.input {
+  width: 100%;
+  padding-inline-start: --spacing(9);
+  padding-inline-end: --spacing(9);
+
+  @variant lg {
+    min-width: --spacing(72);
+  }
+}
+
+.icon {
+  pointer-events: none;
+  position: absolute;
+  inset-inline-start: --spacing(3);
+  top: 50%;
+  width: --spacing(4);
+  height: --spacing(4);
+  transform: translateY(-50%);
+  color: var(--color-muted-foreground);
+}
+
+.clear {
+  position: absolute;
+  inset-inline-end: --spacing(3);
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(-50%);
+  color: var(--color-muted-foreground);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-foreground);
+  }
+
+  svg {
+    width: --spacing(4);
+    height: --spacing(4);
+  }
+}

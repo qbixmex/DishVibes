@@ -1,4 +1,4 @@
-import { ThemeSwitcher } from '@/app/(public)/(components)/theme-switcher';
+import { ThemeSwitcher } from '@/shared/components/theme-switcher';
 import { isInaccessible, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 

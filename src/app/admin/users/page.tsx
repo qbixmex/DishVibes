@@ -1,7 +1,19 @@
-export default function UsersPage() {
+import { Suspense } from 'react';
+import { UsersView } from './users-view';
+
+type Props = Readonly<{
+  searchParams: Promise<{
+    query?: string;
+    page?: string;
+  }>;
+}>;
+
+function UsersPage({ searchParams }: Props) {
   return (
-    <div className="container mx-auto p-5">
-      <h1 className="text-3xl font-bold">Users Page</h1>
-    </div>
+    <Suspense>
+      <UsersView searchParams={searchParams} />
+    </Suspense>
   );
 }
+
+export default UsersPage;

@@ -2,7 +2,7 @@ import type { FC } from "react";
 import Link from "next/link";
 import { getDishesAction } from "../(actions)/get-dishes.action";
 import { DishesGrid } from "./dishes-grid";
-import Pagination from "@/shared/components/pagination";
+import { Pagination } from "@/shared/components/pagination";
 
 type Props = Readonly<{
   searchParams: {
