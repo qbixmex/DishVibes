@@ -17,11 +17,15 @@ export const EditUserView: FC<Props> = async ({ params }) => {
 
   if (!response.ok || !response.user) {
     redirect(
-      `${ADMIN_ROUTES.USERS}?error=${encodeURIComponent(response.message)}`,
+      ADMIN_ROUTES.USERS +
+      '?error=' +
+      encodeURIComponent(response.message),
     );
   }
 
   const user = response.user as User;
 
-  return <EditUserForm user={user} />;
+  return (
+    <EditUserForm user={user} />
+  );
 };

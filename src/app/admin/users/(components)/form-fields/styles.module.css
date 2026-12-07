@@ -18,11 +18,20 @@
   }
 }
 
-.switchRow {
+.fieldLayout {
   display: flex;
+  justify-content: end;
+}
+
+.switchRow {
+  width: fit-content;
   align-items: center;
-  justify-content: flex-end;
   gap: --spacing(3);
+}
+
+.switchLabel {
+  font-size: var(--text-base);
+  font-weight: 600;
 }
 
 .required {

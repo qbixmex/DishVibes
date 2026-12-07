@@ -3,7 +3,7 @@
 import { updateTag } from 'next/cache';
 import { createUserSchema } from '@/shared/schemas';
 import type { User } from '@/shared/interfaces/user.interface';
-import { createUserApi } from '../(services)';
+import { createUserApi, USERS_CACHE_TAG } from '../(services)';
 
 export type ResponseCreateAction = Promise<{
   ok: boolean;
@@ -62,8 +62,7 @@ export const createUserAction = async (
   const result = await createUserApi(dataToApi);
 
   if (result.ok) {
-    updateTag('admin-users');
-    updateTag('admin-user');
+    updateTag(USERS_CACHE_TAG);
   }
 
   return result;

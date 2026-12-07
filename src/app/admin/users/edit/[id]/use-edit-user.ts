@@ -14,7 +14,7 @@ export const getEditUserDefaultValues = (user: User): EditUserValues => ({
   name: user.name ?? '',
   username: user.username ?? '',
   email: user.email,
-  imageUrl: user.imageUrl ?? '',
+  imageUrl: '',
   password: '',
   passwordConfirmation: '',
   roles: [...user.roles],

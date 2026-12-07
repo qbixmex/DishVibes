@@ -1,7 +1,7 @@
 'use server';
 
 import { updateTag } from 'next/cache';
-import { deleteUserApi } from '../(services)';
+import { deleteUserApi, USERS_CACHE_TAG, userCacheTag } from '../(services)';
 
 export type ResponseDeleteAction = Promise<{
   ok: boolean;
@@ -18,8 +18,8 @@ export const deleteUserAction = async (
   const result = await deleteUserApi(userId);
 
   if (result.ok) {
-    updateTag('admin-users');
-    updateTag('admin-user');
+    updateTag(USERS_CACHE_TAG);
+    updateTag(userCacheTag(userId));
   }
 
   return result;

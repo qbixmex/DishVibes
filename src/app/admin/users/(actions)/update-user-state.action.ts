@@ -1,7 +1,7 @@
 'use server';
 
 import { updateTag } from 'next/cache';
-import { updateUserApi } from '../(services)';
+import { updateUserApi, USERS_CACHE_TAG, userCacheTag } from '../(services)';
 
 export type ResponseUpdateStateAction = Promise<{
   ok: boolean;
@@ -19,8 +19,8 @@ export const updateUserStateAction = async (
   const result = await updateUserApi(id, { isActive: state });
 
   if (result.ok) {
-    updateTag('admin-users');
-    updateTag('admin-user');
+    updateTag(USERS_CACHE_TAG);
+    updateTag(userCacheTag(id));
   }
 
   return {

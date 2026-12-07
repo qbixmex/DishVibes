@@ -25,7 +25,7 @@ describe('Tests on deleteUserAction', () => {
     expect(await findUserById('usr_0001')).toBeNull();
 
     expect(mockUpdateTag).toHaveBeenCalledWith('admin-users');
-    expect(mockUpdateTag).toHaveBeenCalledWith('admin-user');
+    expect(mockUpdateTag).toHaveBeenCalledWith('admin-user-usr_0001');
   });
 
   test('Should fail when the user does not exist', async () => {

@@ -52,7 +52,7 @@ describe('Tests on updateUserAction', () => {
     expect(stored?.roles).toEqual(['user']);
 
     expect(mockUpdateTag).toHaveBeenCalledWith('admin-users');
-    expect(mockUpdateTag).toHaveBeenCalledWith('admin-user');
+    expect(mockUpdateTag).toHaveBeenCalledWith('admin-user-usr_0002');
   });
 
   test('Should update the roles of the user', async () => {

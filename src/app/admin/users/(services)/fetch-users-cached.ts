@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from 'next/cache';
 import type { Pagination } from '@/shared/interfaces/pagination.interface';
 import { fetchUsersApi } from './fetch-users.api';
+import { USERS_CACHE_TAG } from './cache-tags';
 import type { User } from './fetch-users.api';
 
 export type CacheInput = Readonly<{
@@ -24,7 +25,7 @@ export const fetchUsersCached = async ({
   'use cache';
 
   cacheLife('max');
-  cacheTag('admin-users');
+  cacheTag(USERS_CACHE_TAG);
 
   return fetchUsersApi({ searchTerm, page, take });
 };

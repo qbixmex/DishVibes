@@ -37,14 +37,16 @@ export const EditUserForm: FC<Props> = ({ user }) => {
             size="lg"
             disabled={form.formState.isSubmitting}
           >
-            {form.formState.isSubmitting
-              ? (
-                <span className={styles.submitContent}>
-                  Updating
-                  <Loader2 className={styles.spinner} aria-hidden="true" />
-                </span>
-              )
-              : 'update user'}
+            {
+              form.formState.isSubmitting
+                ? (
+                  <span className={styles.submitContent}>
+                    Updating
+                    <Loader2 className={styles.spinner} aria-hidden="true" />
+                  </span>
+                )
+                : 'update'
+            }
           </Button>
         </div>
       </form>
