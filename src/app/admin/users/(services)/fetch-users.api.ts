@@ -1,6 +1,6 @@
 import type { Pagination } from '@/shared/interfaces/pagination.interface';
 import type { User } from '@/shared/interfaces/user.interface';
-import { findUsers, USERS_PER_PAGE } from './users.db';
+import { findUsers, USERS_PER_PAGE } from './users.repository';
 
 export type { User };
 
@@ -34,19 +34,28 @@ export const fetchUsersApi = async (
     };
   }
 
-  const result = await findUsers({
-    searchTerm,
-    page,
-    take: take ?? USERS_PER_PAGE,
-  });
+  try {
+    const result = await findUsers({
+      searchTerm,
+      page,
+      take: take ?? USERS_PER_PAGE,
+    });
 
-  return {
-    ok: true,
-    message: 'Users fetched successfully',
-    users: result.users,
-    pagination: {
-      currentPage: result.currentPage,
-      totalPages: result.totalPages,
-    },
-  };
+    return {
+      ok: true,
+      message: 'Users fetched successfully',
+      users: result.users,
+      pagination: {
+        currentPage: result.currentPage,
+        totalPages: result.totalPages,
+      },
+    };
+  } catch {
+    return {
+      ok: false,
+      message: 'Users could not be fetched',
+      users: null,
+      pagination: null,
+    };
+  }
 };

@@ -1,4 +1,4 @@
-import { findUserById } from './users.db';
+import { findUserById } from './users.repository';
 import type { User } from './fetch-users.api';
 
 export type FetchUserApiResult = Promise<{
@@ -8,19 +8,27 @@ export type FetchUserApiResult = Promise<{
 }>;
 
 export const fetchUserApi = async (id: string): FetchUserApiResult => {
-  const user = await findUserById(id);
+  try {
+    const user = await findUserById(id);
 
-  if (!user) {
+    if (!user) {
+      return {
+        ok: false,
+        message: `User with id "${id}" was not found`,
+        user: null,
+      };
+    }
+
+    return {
+      ok: true,
+      message: 'User fetched successfully',
+      user,
+    };
+  } catch {
     return {
       ok: false,
-      message: `User with id "${id}" was not found`,
+      message: 'User could not be fetched',
       user: null,
     };
   }
-
-  return {
-    ok: true,
-    message: 'User fetched successfully',
-    user,
-  };
 };

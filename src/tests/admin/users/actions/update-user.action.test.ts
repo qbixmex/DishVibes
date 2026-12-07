@@ -1,4 +1,5 @@
-const { mockUpdateTag } = vi.hoisted(() => ({
+const { mockUpdateUserApi, mockUpdateTag } = vi.hoisted(() => ({
+  mockUpdateUserApi: vi.fn(),
   mockUpdateTag: vi.fn(),
 }));
 
@@ -8,8 +9,17 @@ vi.mock('next/cache', () => ({
   updateTag: mockUpdateTag,
 }));
 
+vi.mock('@/app/admin/users/(services)', () => ({
+  updateUserApi: mockUpdateUserApi,
+  USERS_CACHE_TAG: 'admin-users',
+  userCacheTag: (id: string) => `admin-user-${id}`,
+}));
+
 import { updateUserAction } from '@/app/admin/users/(actions)/update-user.action';
-import { findUserById, resetUsersDb } from '@/app/admin/users/(services)/users.db';
+import { USER_ROLES } from '@/shared/enums';
+import type { User } from '@/shared/interfaces/user.interface';
+
+const userId = 'usr_0002';
 
 const createFormData = (overrides: Record<string, string> = {}) => {
   const values: Record<string, string> = {
@@ -33,42 +43,82 @@ const createFormData = (overrides: Record<string, string> = {}) => {
   return formData;
 };
 
+const updatedUser: User = {
+  id: userId,
+  name: 'Mia Updated',
+  username: 'mia.thompson',
+  email: 'mia.thompson@dishvibes.com',
+  emailVerified: true,
+  imageUrl: null,
+  roles: [USER_ROLES.USER],
+  isActive: false,
+  createdAt: new Date('2025-01-01T10:00:00.000Z'),
+  updatedAt: new Date('2025-02-01T10:00:00.000Z'),
+};
+
 describe('Tests on updateUserAction', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    resetUsersDb();
+    mockUpdateUserApi.mockResolvedValue({
+      ok: true,
+      statusCode: 200,
+      message: 'User updated successfully',
+      user: updatedUser,
+    });
   });
 
   test('Should update a user and invalidate the users cache', async () => {
-    const response = await updateUserAction(createFormData(), 'usr_0002');
+    const response = await updateUserAction(createFormData(), userId);
 
+    expect(mockUpdateUserApi).toHaveBeenCalledWith(userId, {
+      name: 'Mia Updated',
+      username: 'mia.thompson',
+      email: 'mia.thompson@dishvibes.com',
+      imageUrl: '',
+      roles: ['user'],
+      isActive: false,
+    });
     expect(response.ok).toBe(true);
-    expect(response.user?.name).toBe('Mia Updated');
-    expect(response.user?.isActive).toBe(false);
-
-    const stored = await findUserById('usr_0002');
-
-    expect(stored?.name).toBe('Mia Updated');
-    expect(stored?.roles).toEqual(['user']);
-
+    expect(response.user).toEqual(updatedUser);
     expect(mockUpdateTag).toHaveBeenCalledWith('admin-users');
-    expect(mockUpdateTag).toHaveBeenCalledWith('admin-user-usr_0002');
+    expect(mockUpdateTag).toHaveBeenCalledWith(`admin-user-${userId}`);
   });
 
   test('Should update the roles of the user', async () => {
     const response = await updateUserAction(
       createFormData({ roles: JSON.stringify(['admin', 'user']) }),
-      'usr_0002',
+      userId,
     );
 
     expect(response.ok).toBe(true);
-    expect(response.user?.roles).toEqual(['admin', 'user']);
+    expect(mockUpdateUserApi).toHaveBeenCalledWith(
+      userId,
+      expect.objectContaining({ roles: ['admin', 'user'] }),
+    );
   });
 
-  test('Should allow empty passwords', async () => {
-    const response = await updateUserAction(createFormData(), 'usr_0002');
+  test('Should not send an empty password', async () => {
+    await updateUserAction(createFormData(), userId);
 
-    expect(response.ok).toBe(true);
+    expect(mockUpdateUserApi).toHaveBeenCalledWith(
+      userId,
+      expect.not.objectContaining({ password: expect.anything() }),
+    );
+  });
+
+  test('Should send a new password when one is provided', async () => {
+    await updateUserAction(
+      createFormData({
+        password: 'password123',
+        passwordConfirmation: 'password123',
+      }),
+      userId,
+    );
+
+    expect(mockUpdateUserApi).toHaveBeenCalledWith(
+      userId,
+      expect.objectContaining({ password: 'password123' }),
+    );
   });
 
   test('Should reject mismatched passwords', async () => {
@@ -77,17 +127,26 @@ describe('Tests on updateUserAction', () => {
         password: 'password123',
         passwordConfirmation: 'password456',
       }),
-      'usr_0002',
+      userId,
     );
 
     expect(response.ok).toBe(false);
     expect(response.message).toBe('Passwords do not match');
+    expect(mockUpdateUserApi).not.toHaveBeenCalled();
+    expect(mockUpdateTag).not.toHaveBeenCalled();
   });
 
-  test('Should reject a duplicate email', async () => {
+  test('Should return the service error without invalidating the cache', async () => {
+    mockUpdateUserApi.mockResolvedValue({
+      ok: false,
+      message: 'A user with this email already exists',
+      statusCode: 409,
+      user: null,
+    });
+
     const response = await updateUserAction(
       createFormData({ email: 'avery.johnson@dishvibes.com' }),
-      'usr_0002',
+      userId,
     );
 
     expect(response.ok).toBe(false);
@@ -96,9 +155,17 @@ describe('Tests on updateUserAction', () => {
   });
 
   test('Should fail when the user does not exist', async () => {
+    mockUpdateUserApi.mockResolvedValue({
+      ok: false,
+      message: 'User not found',
+      statusCode: 404,
+      user: null,
+    });
+
     const response = await updateUserAction(createFormData(), 'missing');
 
     expect(response.ok).toBe(false);
     expect(response.message).toBe('User not found');
+    expect(mockUpdateTag).not.toHaveBeenCalled();
   });
 });

@@ -5,12 +5,6 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 First, run the development server:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
 bun dev
 ```
 
@@ -70,10 +64,16 @@ bun run db:generate
 Apply pending migrations without creating a new one:
 
 ```bash
-bunx prisma migrate deploy
+bun run db:deploy
 ```
 
-Reset the database and reapply every migration (deletes all data):
+Check the status of the migrations:
+
+```bash
+bun run db:status
+```
+
+Reset the database and reapply every migration plus the seed (deletes all data):
 
 ```bash
 bun run db:reset
@@ -84,3 +84,28 @@ Inspect your database in the browser:
 ```bash
 bun run db:studio
 ```
+
+## Seed
+
+Populate the database with the demo data:
+
+```bash
+bun run db:seed
+```
+
+The seed is idempotent (it upserts by email), so it can be run multiple times.
+It creates the 16 demo users (`usr_0001` to `usr_0016`) and every one of them
+uses `Password123!` as the password. Passwords are stored hashed with scrypt.
+
+## Admin users
+
+The admin users CRUD (`/admin/users`) is backed by Prisma:
+
+- `src/app/admin/users/(services)/users.repository.ts` holds the queries and
+  never selects `passwordHash`.
+- `src/app/admin/users/(services)/*.api.ts` validate input, hash passwords and
+  map Prisma errors (`P2002`, `P2025`) to HTTP-like status codes.
+- Server actions invalidate the `admin-users` cache tag after every mutation.
+
+`users.db.ts` is kept as an in-memory helper for reference, but no service
+imports it anymore.
