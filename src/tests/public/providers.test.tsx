@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Providers } from '@/app/(public)/providers';
+import { PublicProviders as Providers } from '@/app/(public)/public-providers';
 import { render, screen } from '@testing-library/react';
 
 const themeProviderProps = vi.hoisted(() => ({

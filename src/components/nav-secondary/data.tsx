@@ -1,4 +1,4 @@
-import type { MenuItem } from "@/app/admin/interfaces/menu-item";
+import type { MenuItem } from "@/app/admin/(interfaces)/menu-item";
 import { CircleHelpIcon, SearchIcon, Settings2Icon } from "lucide-react";
 
 export const secondaryNav: MenuItem[] = [

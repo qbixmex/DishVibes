@@ -1,4 +1,4 @@
-const generatePagination = (currentPage: number, totalPages: number) => {
+export const generatePagination = (currentPage: number, totalPages: number) => {
   // If the total number of pages is 7 or less,
   // display all pages without any ellipsis.
   if (totalPages <= 7) {
@@ -31,4 +31,3 @@ const generatePagination = (currentPage: number, totalPages: number) => {
   ];
 };
 
-export default generatePagination;

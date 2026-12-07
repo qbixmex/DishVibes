@@ -1,0 +1,74 @@
+@reference "#globals";
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: --spacing(5);
+
+  @variant lg {
+    flex-direction: row;
+  }
+}
+
+.column {
+  width: 100%;
+
+  @variant lg {
+    width: 50%;
+  }
+}
+
+.switchRow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: --spacing(3);
+}
+
+.required {
+  color: var(--color-amber-500);
+}
+
+.optional {
+  color: var(--color-muted-foreground);
+}
+
+.passwordWrapper {
+  position: relative;
+}
+
+.passwordToggle {
+  position: absolute;
+  inset-inline-end: --spacing(3);
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(-50%);
+  color: var(--color-muted-foreground);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-foreground);
+  }
+
+  svg {
+    width: --spacing(4);
+    height: --spacing(4);
+  }
+}
+
+.roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: --spacing(4);
+}
+
+.roleOption {
+  display: flex;
+  align-items: center;
+  gap: --spacing(2);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  cursor: pointer;
+}
