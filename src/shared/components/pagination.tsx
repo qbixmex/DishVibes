@@ -3,7 +3,7 @@
 import type { FC } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import generatePagination from '@/shared/actions/generate-pagination.action';
+import { generatePagination } from '@/shared/actions/generate-pagination.action';
 import { cn } from 'cn';
 
 const scrollToTop = () => {
@@ -142,5 +142,3 @@ const PaginationArrow: FC<PaginationArrowProps> = ({ url, direction, isDisabled 
     </button>
   );
 };
-
-export default Pagination;

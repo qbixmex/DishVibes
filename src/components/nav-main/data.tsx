@@ -1,4 +1,4 @@
-import type { MenuItem } from "@/app/admin/interfaces/menu-item";
+import type { MenuItem } from "@/app/admin/(interfaces)/menu-item";
 import { ADMIN_ROUTES } from "@/shared/constants/admin.routes";
 import {
   LayoutDashboardIcon,

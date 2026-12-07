@@ -14,23 +14,73 @@ pnpm dev
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Environment
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Copy the example environment file and adjust the credentials if needed:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+cp .env.example .env
+```
 
-## Learn More
+`DB_USER`, `DB_PASSWORD` and `DB_NAME` are read by Docker Compose, while
+`DATABASE_URL` is used by Prisma. Both must point to the same database and
+credentials.
 
-To learn more about Next.js, take a look at the following resources:
+Then install the dependencies with `bun install`. The `postinstall` hook
+generates Prisma Client, so `.env` must exist first.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Docker
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Start PostgreSQL 18.7 in the background and wait until it is healthy:
 
-## Deploy on Vercel
+```bash
+docker compose up -d --wait
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The database data is persisted in `./postgres`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Stop the container:
+
+```bash
+docker compose down
+```
+
+Remove the container and delete its data:
+
+```bash
+docker compose down
+rm -rf postgres
+```
+
+## Prisma
+
+Create and apply a migration:
+
+```bash
+bun run db:migrate --name init
+```
+
+Generate Prisma Client (it also runs automatically after installing
+dependencies and after applying migrations):
+
+```bash
+bun run db:generate
+```
+
+Apply pending migrations without creating a new one:
+
+```bash
+bunx prisma migrate deploy
+```
+
+Reset the database and reapply every migration (deletes all data):
+
+```bash
+bun run db:reset
+```
+
+Inspect your database in the browser:
+
+```bash
+bun run db:studio
+```

@@ -2,8 +2,8 @@ import type { FC, ReactNode } from 'react';
 import PublicLayout from '@/app/(public)/layout';
 import { render, screen } from '@testing-library/react';
 
-vi.mock('@/app/(public)/providers', () => ({
-  Providers: ({ children }: { children: ReactNode }) => (
+vi.mock('@/app/(public)/public-providers', () => ({
+  PublicProviders: ({ children }: { children: ReactNode }) => (
     <div data-testid="providers">{children}</div>
   ),
 }));
@@ -28,7 +28,7 @@ vi.mock('@/app/(public)/(components)/sign-in-out', () => ({
   SignInOut: () => <div data-testid="sign-in-out" />,
 }));
 
-vi.mock('@/app/(public)/(components)/theme-switcher', () => ({
+vi.mock('@/shared/components/theme-switcher', () => ({
   ThemeSwitcher: () => <div data-testid="theme-switcher" />,
 }));
 

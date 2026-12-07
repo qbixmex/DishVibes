@@ -1,0 +1,61 @@
+@reference "#globals";
+
+.wrapper {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+}
+
+.tableWrapper {
+  flex: 1 1 0%;
+}
+
+.avatar {
+  width: --spacing(14);
+  height: --spacing(14);
+  border-radius: var(--radius-xl);
+}
+
+.avatarFallback {
+  border-radius: var(--radius-xl);
+}
+
+.userName {
+  font-weight: 600;
+}
+
+.verified {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: --spacing(1);
+}
+
+.role {
+  text-transform: capitalize;
+}
+
+.actions {
+  display: flex;
+  gap: --spacing(3);
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  margin-top: --spacing(10);
+}
+
+.empty {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.emptyIcon {
+  color: var(--color-muted-foreground);
+}

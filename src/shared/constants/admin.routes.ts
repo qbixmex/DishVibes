@@ -35,7 +35,7 @@ export const ADMIN_ROUTES = {
 
   // ORDERS
   USERS: '/admin/users',
-  USERS_CREATE: '/admin/users/create/',
+  USERS_CREATE: '/admin/users/create',
   USERS_SHOW: (id: string) => `/admin/users/${id}`,
   USERS_EDIT: (id: string) => `/admin/users/edit/${id}`,
 };
