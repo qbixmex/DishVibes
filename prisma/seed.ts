@@ -10,6 +10,99 @@ const prisma = new PrismaClient({
   }),
 });
 
+type SeedCategory = Readonly<{
+  id: string;
+  name: string;
+  slug: string;
+  aliases: string[];
+  icon: string;
+  sortOrder: number;
+}>;
+
+const categories: SeedCategory[] = [
+  {
+    id: '1eb02c49',
+    name: 'Featured',
+    slug: 'featured',
+    aliases: ['featured', 'feature', 'popular', 'trending'],
+    icon: 'LayoutGrid',
+    sortOrder: 1,
+  },
+  {
+    id: '4fbe4d4d',
+    name: 'Pizza',
+    slug: 'pizza',
+    aliases: ['pizza', 'pizzas'],
+    icon: 'Pizza',
+    sortOrder: 2,
+  },
+  {
+    id: '9deba07b',
+    name: 'Burgers',
+    slug: 'burgers',
+    aliases: [
+      'burger',
+      'burgers',
+      'hamburger',
+      'hamburgers',
+      'hamburguer',
+      'hamburguers',
+      'hamburguesa',
+      'hamburguesas',
+    ],
+    icon: 'Hamburger',
+    sortOrder: 3,
+  },
+  {
+    id: 'a062ff22',
+    name: 'Chicken',
+    slug: 'chicken',
+    aliases: ['chicken', 'chickens', 'pollo', 'wings', 'tenders'],
+    icon: 'Drumstick',
+    sortOrder: 4,
+  },
+  {
+    id: '6b0991d5',
+    name: 'Pasta',
+    slug: 'pasta',
+    aliases: ['pasta', 'pastas', 'fideos'],
+    icon: 'Soup',
+    sortOrder: 5,
+  },
+  {
+    id: '657042b9',
+    name: 'Desserts',
+    slug: 'desserts',
+    aliases: ['dessert', 'desserts', 'postre', 'postres', 'sweets'],
+    icon: 'CakeSlice',
+    sortOrder: 6,
+  },
+  {
+    id: 'b2f49343',
+    name: 'Salads',
+    slug: 'salads',
+    aliases: ['salad', 'salads', 'ensalada', 'ensaladas'],
+    icon: 'Salad',
+    sortOrder: 7,
+  },
+  {
+    id: 'e44a3d9e',
+    name: 'Sides',
+    slug: 'sides',
+    aliases: ['side', 'sides', 'guarnicion', 'guarniciones'],
+    icon: 'UtensilsCrossed',
+    sortOrder: 8,
+  },
+  {
+    id: 'm34anx5r',
+    name: 'Drinks',
+    slug: 'drinks',
+    aliases: ['drink', 'drinks', 'bebida', 'bebidas', 'soda', 'juice'],
+    icon: 'CupSoda',
+    sortOrder: 9,
+  },
+];
+
 type SeedUser = Readonly<{
   id: string;
   name: string;
@@ -231,6 +324,16 @@ const users: SeedUser[] = [
 ];
 
 const main = async (): Promise<void> => {
+  for (const category of categories) {
+    await prisma.category.upsert({
+      where: { slug: category.slug },
+      update: {},
+      create: category,
+    });
+  }
+
+  console.log(`Seeded ${categories.length} categories`);
+
   const passwordHash = await hashPassword('Password123!');
 
   for (const user of users) {
