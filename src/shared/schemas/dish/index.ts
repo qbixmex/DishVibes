@@ -6,3 +6,5 @@ export {
 export type { CreateDishValues } from './create-dish.schema';
 export { editDishSchema } from './edit-dish.schema';
 export type { EditDishValues } from './edit-dish.schema';
+export { reorderDishesSchema } from './reorder-dishes.schema';
+export type { ReorderDishesValues } from './reorder-dishes.schema';

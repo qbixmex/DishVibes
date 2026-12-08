@@ -5,6 +5,15 @@ export type {
 } from './fetch-dishes.api';
 export { fetchDishesCached } from './fetch-dishes-cached';
 export type { CacheInput, ResponseFetchAction } from './fetch-dishes-cached';
+export { fetchCategoryDishesApi } from './fetch-category-dishes.api';
+export type { FetchCategoryDishesApiResult } from './fetch-category-dishes.api';
+export { fetchCategoryDishesCached } from './fetch-category-dishes-cached';
+export type { ResponseFetchCategoryDishes } from './fetch-category-dishes-cached';
+export { reorderDishesApi } from './reorder-dishes.api';
+export type {
+  ReorderDishesApiInput,
+  ReorderDishesApiResult,
+} from './reorder-dishes.api';
 export { fetchDishApi } from './fetch-dish.api';
 export type { FetchDishApiResult } from './fetch-dish.api';
 export { fetchDishCached } from './fetch-dish-cached';
@@ -25,10 +34,12 @@ export {
   findCategoryOptions,
   findDishById,
   findDishes,
+  findDishesByCategory,
   getNextSortOrder,
   insertDish,
   nameExists,
   removeDish,
+  reorderDishes,
   slugExists,
   sortOrderExists,
   updateDishRecord,
@@ -37,6 +48,7 @@ export type {
   CreateDishRecord,
   DishesPageResult,
   DishesQuery,
+  ReorderDishesResult,
   UpdateDishRecord,
 } from './dishes.repository';
 export { getDishUniqueConstraintMessage } from './dish-errors';

@@ -11,5 +11,10 @@ export {
   editDishSchema,
   MAX_DISH_ALIASES,
   MAX_DISH_PRICE,
+  reorderDishesSchema,
 } from './dish';
-export type { CreateDishValues, EditDishValues } from './dish';
+export type {
+  CreateDishValues,
+  EditDishValues,
+  ReorderDishesValues,
+} from './dish';

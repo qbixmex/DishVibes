@@ -42,6 +42,13 @@ export const DishesView: FC<Props> = async ({ searchParams }) => {
             </section>
           </CardHeader>
           <CardContent className={styles.content}>
+            <p className={styles.hint}>
+              {category
+                ? query || featured
+                  ? 'Clear the search and filters to reorder this category.'
+                  : 'Drag the handle to reorder the dishes in this category.'
+                : 'Select a category to reorder its dishes.'}
+            </p>
             <Suspense
               key={`${query}-${page}-${category}-${featured}`}
               fallback={<DishesTableSkeleton />}

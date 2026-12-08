@@ -203,6 +203,10 @@ The admin dishes CRUD (`/admin/dishes`) is backed by Prisma:
 - `src/app/admin/dishes/(services)/*.api.ts` validate uniqueness of name and
   slug, reject duplicated sort orders inside a category and map Prisma errors
   (`P2002`, `P2003`, `P2025`) to HTTP-like status codes.
+- The list can be reordered with drag-and-drop when a category is selected and
+  no search or featured filter is active. That view loads the whole category
+  (without pagination); the new order is persisted contiguously (1..N) in a
+  transaction and the API rejects stale payloads.
 - `src/app/admin/dishes/(actions)/upload-dish-image.action.ts` validates the
   file (JPEG, PNG, WebP or AVIF, up to 5 MB) and uploads it to Cloudinary under
   `dish-vibes/dishes`.

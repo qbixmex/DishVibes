@@ -135,6 +135,74 @@ export const findDishById = async (id: string): Promise<Dish | null> => {
   return dish ? toDish(dish) : null;
 };
 
+export const findDishesByCategory = async (
+  categoryId: string,
+): Promise<DishWithCategory[]> => {
+  const dishes = await prisma.dish.findMany({
+    where: { categoryId },
+    select: dishWithCategorySelect,
+    orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+  });
+
+  return dishes.map(toDishWithCategory);
+};
+
+export type ReorderDishesResult = Readonly<{
+  ok: boolean;
+  reason?: 'category-not-found' | 'mismatch';
+}>;
+
+export const reorderDishes = async (
+  categoryId: string,
+  orderedIds: string[],
+): Promise<ReorderDishesResult> => {
+  const category = await prisma.category.findUnique({
+    where: { id: categoryId },
+    select: { id: true },
+  });
+
+  if (!category) return { ok: false, reason: 'category-not-found' };
+
+  const dishes = await prisma.dish.findMany({
+    where: { categoryId },
+    select: { id: true, sortOrder: true },
+  });
+
+  if (dishes.length !== orderedIds.length) {
+    return { ok: false, reason: 'mismatch' };
+  }
+
+  const currentOrder = new Map(
+    dishes.map((dish) => [dish.id, dish.sortOrder]),
+  );
+  const seen = new Set<string>();
+
+  for (const id of orderedIds) {
+    if (!currentOrder.has(id) || seen.has(id)) {
+      return { ok: false, reason: 'mismatch' };
+    }
+
+    seen.add(id);
+  }
+
+  const updates = orderedIds
+    .map((id, index) => ({ id, sortOrder: index + 1 }))
+    .filter(({ id, sortOrder }) => currentOrder.get(id) !== sortOrder);
+
+  if (updates.length > 0) {
+    await prisma.$transaction(
+      updates.map(({ id, sortOrder }) =>
+        prisma.dish.update({
+          where: { id },
+          data: { sortOrder },
+        }),
+      ),
+    );
+  }
+
+  return { ok: true };
+};
+
 export const nameExists = async (
   name: string,
   excludeId?: string,
