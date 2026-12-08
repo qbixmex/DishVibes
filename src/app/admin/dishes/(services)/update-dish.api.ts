@@ -13,7 +13,7 @@ export type UpdateDishApiInput = Partial<{
   name: string;
   slug: string;
   description: string;
-  imageUrl: string;
+  imageUrl: string | null;
   price: number;
   categoryId: string;
   featured: boolean;

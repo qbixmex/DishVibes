@@ -1,11 +1,19 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FormProvider, useForm } from 'react-hook-form';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import {
+  DISH_IMAGE_MAX_SIZE,
+  DISH_IMAGE_SIZE_ERROR,
+  DISH_IMAGE_TYPE_ERROR,
+} from '@/shared/constants/dish-image';
 import type { CreateDishValues } from '@/shared/schemas';
 
 const mocks = vi.hoisted(() => ({
   uploadDishImageAction: vi.fn(),
   fetchNextDishSortOrderAction: vi.fn(),
+  deleteUploadedDishImageAction: vi.fn(),
+  removeDishImageAction: vi.fn(),
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
 }));
@@ -20,6 +28,8 @@ vi.mock('sonner', () => ({
 vi.mock('@/app/admin/dishes/(actions)', () => ({
   uploadDishImageAction: mocks.uploadDishImageAction,
   fetchNextDishSortOrderAction: mocks.fetchNextDishSortOrderAction,
+  deleteUploadedDishImageAction: mocks.deleteUploadedDishImageAction,
+  removeDishImageAction: mocks.removeDishImageAction,
 }));
 
 import { FormFields } from '@/app/admin/dishes/(components)/form-fields';
@@ -47,7 +57,15 @@ const defaultValues: CreateDishValues = {
   sortOrder: 1,
 };
 
-const renderComponent = (overrides: Partial<CreateDishValues> = {}) => {
+type FormFieldsProps = {
+  persistedDishId?: string;
+  originalImageUrl?: string;
+};
+
+const renderComponent = (
+  overrides: Partial<CreateDishValues> = {},
+  props: FormFieldsProps = {},
+) => {
   const user = userEvent.setup();
 
   const Wrapper = () => {
@@ -56,11 +74,13 @@ const renderComponent = (overrides: Partial<CreateDishValues> = {}) => {
     });
 
     return (
-      <FormProvider {...form}>
-        <form>
-          <FormFields categoryOptions={categoryOptions} />
-        </form>
-      </FormProvider>
+      <TooltipProvider>
+        <FormProvider {...form}>
+          <form>
+            <FormFields categoryOptions={categoryOptions} {...props} />
+          </form>
+        </FormProvider>
+      </TooltipProvider>
     );
   };
 
@@ -88,6 +108,16 @@ describe('Tests on the dish form fields', () => {
       message: 'Image uploaded successfully',
       statusCode: 201,
       imageUrl: 'https://res.cloudinary.com/demo/image/upload/dish.png',
+    });
+    mocks.deleteUploadedDishImageAction.mockResolvedValue({
+      ok: true,
+      message: 'Image deleted successfully',
+      statusCode: 200,
+    });
+    mocks.removeDishImageAction.mockResolvedValue({
+      ok: true,
+      message: 'Dish image deleted successfully',
+      statusCode: 200,
     });
   });
 
@@ -217,14 +247,7 @@ describe('Tests on the dish form fields', () => {
     );
   });
 
-  test('Should show an error toast when the upload fails', async () => {
-    mocks.uploadDishImageAction.mockResolvedValue({
-      ok: false,
-      message: 'The image must be a JPEG, PNG, WebP or AVIF file',
-      statusCode: 400,
-      imageUrl: null,
-    });
-
+  test('Should show an error toast for an unsupported file type', async () => {
     renderComponent();
 
     const fileInput = screen.getByLabelText(/^image/i);
@@ -233,11 +256,30 @@ describe('Tests on the dish form fields', () => {
     fireEvent.change(fileInput, { target: { files: [file] } });
 
     await waitFor(() => {
-      expect(mocks.toastError).toHaveBeenCalledWith(
-        'The image must be a JPEG, PNG, WebP or AVIF file',
-      );
+      expect(mocks.toastError).toHaveBeenCalledWith(DISH_IMAGE_TYPE_ERROR);
     });
 
+    expect(mocks.uploadDishImageAction).not.toHaveBeenCalled();
+    expect(screen.queryByAltText('Dish preview')).not.toBeInTheDocument();
+  });
+
+  test('Should reject an oversized image before uploading', async () => {
+    renderComponent();
+
+    const fileInput = screen.getByLabelText(/^image/i);
+    const file = new File(['image-bytes'], 'huge.png', { type: 'image/png' });
+
+    Object.defineProperty(file, 'size', {
+      value: DISH_IMAGE_MAX_SIZE + 1,
+    });
+
+    fireEvent.change(fileInput, { target: { files: [file] } });
+
+    await waitFor(() => {
+      expect(mocks.toastError).toHaveBeenCalledWith(DISH_IMAGE_SIZE_ERROR);
+    });
+
+    expect(mocks.uploadDishImageAction).not.toHaveBeenCalled();
     expect(screen.queryByAltText('Dish preview')).not.toBeInTheDocument();
   });
 
@@ -274,5 +316,97 @@ describe('Tests on the dish form fields', () => {
 
     expect(screen.getByRole('switch', { name: /featured/i })).not.toBeChecked();
     expect(screen.getByRole('switch', { name: /active/i })).toBeChecked();
+  });
+
+  test('Should delete a saved image and clear the preview', async () => {
+    const imageUrl = 'https://res.cloudinary.com/demo/image/upload/saved.png';
+
+    const { user } = renderComponent(
+      { imageUrl },
+      { persistedDishId: 'dish_test_0001', originalImageUrl: imageUrl },
+    );
+
+    await user.click(screen.getByRole('button', { name: /delete image/i }));
+    await user.click(screen.getByRole('button', { name: /^delete$/i }));
+
+    await waitFor(() => {
+      expect(mocks.removeDishImageAction).toHaveBeenCalledWith(
+        'dish_test_0001',
+      );
+    });
+
+    expect(mocks.deleteUploadedDishImageAction).not.toHaveBeenCalled();
+
+    await waitFor(() => {
+      expect(screen.queryByAltText('Dish preview')).not.toBeInTheDocument();
+    });
+  });
+
+  test('Should delete a newly uploaded image and clear the preview', async () => {
+    const imageUrl = 'https://res.cloudinary.com/demo/image/upload/new.png';
+
+    const { user } = renderComponent({ imageUrl });
+
+    await user.click(screen.getByRole('button', { name: /delete image/i }));
+    await user.click(screen.getByRole('button', { name: /^delete$/i }));
+
+    await waitFor(() => {
+      expect(mocks.deleteUploadedDishImageAction).toHaveBeenCalledWith(
+        imageUrl,
+      );
+    });
+
+    expect(mocks.removeDishImageAction).not.toHaveBeenCalled();
+
+    await waitFor(() => {
+      expect(screen.queryByAltText('Dish preview')).not.toBeInTheDocument();
+    });
+  });
+
+  test('Should restore the saved image when a replacement upload is deleted', async () => {
+    const originalImageUrl =
+      'https://res.cloudinary.com/demo/image/upload/saved.png';
+    const uploadedImageUrl =
+      'https://res.cloudinary.com/demo/image/upload/replacement.png';
+
+    mocks.uploadDishImageAction.mockResolvedValue({
+      ok: true,
+      message: 'Image uploaded successfully',
+      statusCode: 201,
+      imageUrl: uploadedImageUrl,
+    });
+
+    const { user, imageInput } = renderComponent(
+      { imageUrl: originalImageUrl },
+      {
+        persistedDishId: 'dish_test_0001',
+        originalImageUrl,
+      },
+    );
+
+    const file = new File(['image-bytes'], 'replacement.png', {
+      type: 'image/png',
+    });
+
+    fireEvent.change(imageInput, { target: { files: [file] } });
+
+    await waitFor(() => {
+      expectImageSrc(screen.getByAltText('Dish preview'), uploadedImageUrl);
+    });
+
+    await user.click(screen.getByRole('button', { name: /delete image/i }));
+    await user.click(screen.getByRole('button', { name: /^delete$/i }));
+
+    await waitFor(() => {
+      expect(mocks.deleteUploadedDishImageAction).toHaveBeenCalledWith(
+        uploadedImageUrl,
+      );
+    });
+
+    expect(mocks.removeDishImageAction).not.toHaveBeenCalled();
+
+    await waitFor(() => {
+      expectImageSrc(screen.getByAltText('Dish preview'), originalImageUrl);
+    });
   });
 });

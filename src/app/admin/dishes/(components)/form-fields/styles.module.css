@@ -128,14 +128,16 @@
 
 .imageField {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: flex-start;
   gap: --spacing(3);
 }
 
 .imagePreview {
   position: relative;
-  width: --spacing(40);
-  height: --spacing(40);
+  flex-shrink: 0;
+  width: --spacing(62);
+  height: --spacing(62);
   overflow: hidden;
   border: 1px dashed var(--color-border);
   border-radius: var(--radius-lg);
@@ -158,8 +160,10 @@
 
 .imageControls {
   display: flex;
+  flex: 1 1 --spacing(40);
   flex-direction: column;
   gap: --spacing(2);
+  min-width: 0;
 }
 
 .uploading {

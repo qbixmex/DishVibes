@@ -17,7 +17,7 @@ export const getEditDishDefaultValues = (dish: Dish): EditDishValues => ({
   name: dish.name,
   slug: dish.slug,
   description: dish.description,
-  imageUrl: dish.imageUrl,
+  imageUrl: dish.imageUrl ?? '',
   price: dish.price,
   categoryId: dish.categoryId,
   featured: dish.featured,

@@ -217,6 +217,21 @@ describe('Tests on DishesTable', () => {
     ).toHaveAttribute('href', '/admin/dishes/dish_test_0002');
   });
 
+  test('Should render a placeholder when a dish has no image', async () => {
+    mockFetchDishesAction.mockResolvedValue({
+      ...defaultResponse,
+      dishes: [{ ...dishesMock[0], imageUrl: null }],
+      total: 1,
+    });
+
+    await renderComponent();
+
+    expect(
+      screen.queryByAltText('Pepperoni Pizza'),
+    ).not.toBeInTheDocument();
+    expect(screen.getByLabelText('No image')).toBeInTheDocument();
+  });
+
   test('Should render the row actions', async () => {
     await renderComponent();
 

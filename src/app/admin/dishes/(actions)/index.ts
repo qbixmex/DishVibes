@@ -7,3 +7,7 @@ export { updateDishAction } from './update-dish.action';
 export { deleteDishAction } from './delete-dish.action';
 export { reorderDishesAction } from './reorder-dishes.action';
 export { uploadDishImageAction } from './upload-dish-image.action';
+export {
+  deleteUploadedDishImageAction,
+  removeDishImageAction,
+} from './delete-dish-image.action';

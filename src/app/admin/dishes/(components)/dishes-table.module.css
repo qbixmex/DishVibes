@@ -53,6 +53,20 @@
   object-fit: cover;
 }
 
+.imagePlaceholder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: var(--color-muted-foreground);
+
+  svg {
+    width: --spacing(5);
+    height: --spacing(5);
+  }
+}
+
 .nameCell {
   display: flex;
   flex-direction: column;
