@@ -71,6 +71,10 @@ cp .env.example .env
 `DATABASE_URL` is used by Prisma. Both must point to the same database and
 credentials.
 
+The admin dish form uploads images to Cloudinary. Fill `CLOUDINARY_CLOUD_NAME`,
+`CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` in `.env` to enable it;
+without them the upload action reports that image uploads are not configured.
+
 Then install the dependencies with `bun install`.
 
 ## Docker
@@ -147,7 +151,8 @@ The seed is idempotent (it upserts by email), so it can be run multiple times.
 It creates 16 demo users (`usr_0001` to `usr_0016`) and every one of them
 uses `Password123!` as the password. Passwords are stored hashed with scrypt.
 It also seeds the 9 initial categories (upserted by `slug`), including their
-aliases, icon and a 1-based `sortOrder` (1 to 9).
+aliases, icon and a 1-based `sortOrder` (1 to 9), and the 64 demo dishes
+(upserted by `slug`) with their existing ids, images, prices and categories.
 
 ## Admin users
 
@@ -181,3 +186,27 @@ The admin categories CRUD (`/admin/categories`) is backed by Prisma:
   food, drink and appliance icons grouped by topic and rendered through a
   searchable picker. The public pages still read the static list from
   `src/shared/data/categories.ts`.
+
+## Admin dishes
+
+The admin dishes CRUD (`/admin/dishes`) is backed by Prisma:
+
+- `prisma/schema.prisma` defines `Dish` with unique `name`/`slug`, a `Decimal(10,2)`
+  price, `featured`, `isActive`, `aliases`, a 1-based `sortOrder` scoped to its
+  category and a required `categoryId` that restricts deleting categories that
+  still have dishes.
+- `src/app/admin/dishes/(services)/dishes.repository.ts` holds the queries,
+  normalizes `name`, `slug` and `aliases`, maps the price to a number and
+  assigns the next free `sortOrder` inside the selected category. The list is
+  grouped by category and supports search, category and featured filters with
+  pagination.
+- `src/app/admin/dishes/(services)/*.api.ts` validate uniqueness of name and
+  slug, reject duplicated sort orders inside a category and map Prisma errors
+  (`P2002`, `P2003`, `P2025`) to HTTP-like status codes.
+- `src/app/admin/dishes/(actions)/upload-dish-image.action.ts` validates the
+  file (JPEG, PNG, WebP or AVIF, up to 5 MB) and uploads it to Cloudinary under
+  `dish-vibes/dishes`.
+- Server actions invalidate the `admin-dishes` and `admin-dish-<id>` cache tags
+  after every mutation.
+- The shared dish type is split into the Prisma `Dish` and the public
+  `StaticDish`; the public pages still read `src/shared/data/*`.

@@ -4,7 +4,7 @@ import type { KeyboardEvent } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { SEARCH_RESULT_LIMIT, searchDishes } from '@/lib/dish-search';
-import type { Dish } from '@/shared/interfaces/dish.interface';
+import type { StaticDish } from '@/shared/interfaces/dish.interface';
 
 /**
  * State and keyboard behavior for the menu search panel.
@@ -42,7 +42,7 @@ export const useSearchDish = () => {
   }, []);
 
   const goToDish = useCallback(
-    (dish: Dish) => {
+    (dish: StaticDish) => {
       setOpen(false);
       setActiveIndex(-1);
       router.push(`/menu/${dish.slug}`);

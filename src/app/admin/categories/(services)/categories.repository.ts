@@ -229,3 +229,7 @@ export const removeCategory = async (id: string): Promise<boolean> => {
 
   return count > 0;
 };
+
+export const countCategoryDishes = async (
+  categoryId: string,
+): Promise<number> => prisma.dish.count({ where: { categoryId } });

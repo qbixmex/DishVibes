@@ -1,11 +1,11 @@
 'use server';
 
 import { dishes } from '@/shared/data/all-dishes';
-import type { Dish } from '@/shared/interfaces/dish.interface';
+import type { StaticDish } from '@/shared/interfaces/dish.interface';
 
 export type GetDishBySlugResult = {
   success: boolean;
-  dish: Dish | null;
+  dish: StaticDish | null;
   error: null | string;
 }
 

@@ -2,7 +2,7 @@ import type { FC } from 'react';
 import { notFound } from 'next/navigation';
 import { getDishBySlug } from './(actions)/get-dish-by-slug';
 import { DishDetails } from './dish-details';
-import type { Dish } from '@/shared/interfaces/dish.interface';
+import type { StaticDish } from '@/shared/interfaces/dish.interface';
 
 type Props = Readonly<{
   params: Promise<{
@@ -18,7 +18,7 @@ export const DishView: FC<Props> = async ({ params }) => {
     notFound();
   }
 
-  const dish = result.dish as Dish;
+  const dish = result.dish as StaticDish;
 
   return (
     <DishDetails dish={dish} />

@@ -6,3 +6,10 @@ export {
   MAX_CATEGORY_ALIASES,
 } from './category';
 export type { CreateCategoryValues, EditCategoryValues } from './category';
+export {
+  createDishSchema,
+  editDishSchema,
+  MAX_DISH_ALIASES,
+  MAX_DISH_PRICE,
+} from './dish';
+export type { CreateDishValues, EditDishValues } from './dish';

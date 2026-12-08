@@ -3,11 +3,11 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { AddToOrderButton } from '@/shared/components/add-to-order-button';
-import type { Dish } from '@/shared/interfaces/dish.interface';
+import type { StaticDish } from '@/shared/interfaces/dish.interface';
 import { Triangle, Circle } from 'lucide-react';
 import styles from './styles.module.css';
 
-type Props = Readonly<{ dish: Dish; }>;
+type Props = Readonly<{ dish: StaticDish; }>;
 
 export const DishItem: FC<Props> = ({ dish }) => {
   const dishHref = `/menu/${dish.slug}`;

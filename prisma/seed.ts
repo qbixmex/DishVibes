@@ -3,6 +3,7 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client';
 import type { UserRole } from '../src/generated/prisma/enums';
 import { hashPassword } from '../src/lib/password';
+import { dishes } from '../src/shared/data/all-dishes';
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({
@@ -333,6 +334,33 @@ const main = async (): Promise<void> => {
   }
 
   console.log(`Seeded ${categories.length} categories`);
+
+  const nextOrderByCategory = new Map<string, number>();
+
+  for (const dish of dishes) {
+    const sortOrder = (nextOrderByCategory.get(dish.categoryId) ?? 0) + 1;
+    nextOrderByCategory.set(dish.categoryId, sortOrder);
+
+    await prisma.dish.upsert({
+      where: { slug: dish.slug },
+      update: {},
+      create: {
+        id: dish.id,
+        name: dish.name,
+        slug: dish.slug,
+        description: dish.description,
+        imageUrl: dish.imageUrl,
+        price: dish.price.toFixed(2),
+        featured: dish.featured,
+        isActive: true,
+        aliases: [],
+        sortOrder,
+        categoryId: dish.categoryId,
+      },
+    });
+  }
+
+  console.log(`Seeded ${dishes.length} dishes`);
 
   const passwordHash = await hashPassword('Password123!');
 

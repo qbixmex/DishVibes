@@ -1,7 +1,21 @@
-export default function DishesPage() {
+import { Suspense } from 'react';
+import { DishesView } from './dishes-view';
+
+type Props = Readonly<{
+  searchParams: Promise<{
+    query?: string;
+    page?: string;
+    category?: string;
+    featured?: string;
+  }>;
+}>;
+
+function DishesPage({ searchParams }: Props) {
   return (
-    <div className="container mx-auto p-5">
-      <h1 className="text-3xl font-bold">Dishes Page</h1>
-    </div>
+    <Suspense>
+      <DishesView searchParams={searchParams} />
+    </Suspense>
   );
 }
+
+export default DishesPage;
