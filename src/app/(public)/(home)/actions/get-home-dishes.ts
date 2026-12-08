@@ -1,7 +1,7 @@
-import type { Dish } from "@/shared/interfaces/dish.interface";
+import type { StaticDish } from "@/shared/interfaces/dish.interface";
 import { dishes } from "@/shared/data/all-dishes";
 
-const requests = new Map<string, Promise<Dish[]>>();
+const requests = new Map<string, Promise<StaticDish[]>>();
 
 export const resetHomeDishesCache = (): void => {
   requests.clear();
@@ -13,15 +13,15 @@ export const getHomeDishes = ({
 }: {
   categoryId: string | null;
   limit: number;
-}): Promise<Dish[]> => {
+}): Promise<StaticDish[]> => {
   const key = `${categoryId ?? 'category-id'}_limit-${limit}`;
 
   const cachedDish = requests.get(key);
 
   if (cachedDish) return cachedDish;
 
-  const request = new Promise<Dish[]>((resolve) => {
-    const resultDishes: Dish[] = [];
+  const request = new Promise<StaticDish[]>((resolve) => {
+    const resultDishes: StaticDish[] = [];
 
     for (const dish of dishes) {
       if (resultDishes.length >= limit) break;

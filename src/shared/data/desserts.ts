@@ -1,10 +1,10 @@
-import type { Dish } from "../interfaces/dish.interface";
+import type { StaticDish } from "../interfaces/dish.interface";
 import { categories } from "./categories";
 
 const categoryId = categories
   .find((category) => category.name.toLowerCase() === 'desserts')?.id ?? '';
 
-export const desserts: Dish[] = [
+export const desserts: StaticDish[] = [
   {
     id: '1143ac9a-6750-4926-9a5e-42753649f4af',
     name: 'Apple Pie Slice',

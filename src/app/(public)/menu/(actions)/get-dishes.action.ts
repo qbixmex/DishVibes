@@ -2,21 +2,21 @@
 
 import { dishes } from "@/shared/data/all-dishes";
 import { firstCategoryId, resolveCategory } from "@/shared/data/categories";
-import type { Dish } from "@/shared/interfaces/dish.interface";
+import type { StaticDish } from "@/shared/interfaces/dish.interface";
 import { searchDishes } from "@/lib/dish-search";
 import { sleep } from '../../../../lib/utils';
 
 type ResponseAction = Promise<{
   success: boolean;
   error: null | string;
-  dishes: Dish[];
+  dishes: StaticDish[];
   pagination: null | {
     currentPage: number;
     totalPages: number;
   }
 }>;
 
-const shuffle = (items: Dish[]): Dish[] => {
+const shuffle = (items: StaticDish[]): StaticDish[] => {
   const shuffled = [...items];
 
   for (let index = shuffled.length - 1; index > 0; index -= 1) {
@@ -31,7 +31,7 @@ const shuffle = (items: Dish[]): Dish[] => {
   return shuffled;
 };
 
-const orderDishes = (items: Dish[], randomize: boolean): Dish[] => {
+const orderDishes = (items: StaticDish[], randomize: boolean): StaticDish[] => {
   const featuredDishes = items.filter((dish) => dish.featured);
   const regularDishes = items.filter((dish) => !dish.featured);
 
@@ -76,7 +76,7 @@ export const getDishesAction = async ({
     };
   }
 
-  const belongsToCategory = (dish: Dish): boolean => {
+  const belongsToCategory = (dish: StaticDish): boolean => {
     if (!resolvedCategory) return true;
     if (resolvedCategory.id === firstCategoryId) return dish.featured;
 

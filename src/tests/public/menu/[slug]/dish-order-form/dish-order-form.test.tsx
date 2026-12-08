@@ -1,9 +1,9 @@
 import { DishOrderForm } from '@/app/(public)/menu/[slug]/dish-order-form';
-import type { Dish } from '@/shared/interfaces/dish.interface';
+import type { StaticDish } from '@/shared/interfaces/dish.interface';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-const dish: Dish = {
+const dish: StaticDish = {
   id: 'd2f9d32f-fa53-4848-a8dc-675fce14641a',
   name: 'Pepperoni Pizza',
   slug: 'pepperoni-pizza',

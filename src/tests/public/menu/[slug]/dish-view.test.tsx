@@ -1,5 +1,5 @@
 import { DishView } from '@/app/(public)/menu/[slug]/dish-view';
-import type { Dish } from '@/shared/interfaces/dish.interface';
+import type { StaticDish } from '@/shared/interfaces/dish.interface';
 import { render, screen } from '@testing-library/react';
 
 const mocks = vi.hoisted(() => ({
@@ -16,12 +16,12 @@ vi.mock('next/navigation', () => ({
 }));
 
 vi.mock('@/app/(public)/menu/[slug]/dish-details', () => ({
-  DishDetails: ({ dish }: { dish: Dish }) => (
+  DishDetails: ({ dish }: { dish: StaticDish }) => (
     <div data-testid="dish-details">{dish.name}</div>
   ),
 }));
 
-const dish: Dish = {
+const dish: StaticDish = {
   id: 'd2f9d32f-fa53-4848-a8dc-675fce14641a',
   name: 'Pepperoni Pizza',
   slug: 'pepperoni-pizza',

@@ -1,4 +1,4 @@
-import type { Dish } from "../interfaces/dish.interface";
+import type { StaticDish } from "../interfaces/dish.interface";
 import { pizzas } from "./pizzas";
 import { hamburgers } from "./hamburgers";
 import { chicken } from "./chicken";
@@ -8,7 +8,7 @@ import { salads } from "./salads";
 import { sides } from "./sides";
 import { drinks } from "./drinks";
 
-export const dishes: Dish[] = [
+export const dishes: StaticDish[] = [
   ...pizzas,
   ...hamburgers,
   ...chicken,

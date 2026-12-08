@@ -1,4 +1,4 @@
-import type { Dish } from '@/shared/interfaces/dish.interface';
+import type { StaticDish } from '@/shared/interfaces/dish.interface';
 import {
   getHomeDishes,
   resetHomeDishesCache,
@@ -11,7 +11,7 @@ import {
   pizzasCategoryId,
 } from './dishes.fixture';
 
-const { mockDbDishes } = vi.hoisted(() => ({ mockDbDishes: [] as Dish[] }));
+const { mockDbDishes } = vi.hoisted(() => ({ mockDbDishes: [] as StaticDish[] }));
 
 vi.mock('@/shared/data/all-dishes', () => ({ dishes: mockDbDishes }));
 

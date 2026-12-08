@@ -9,7 +9,7 @@ export const ADMIN_ROUTES = {
 
   // DISHES
   DISHES: '/admin/dishes',
-  DISHES_CREATE: '/admin/dishes/create/',
+  DISHES_CREATE: '/admin/dishes/create',
   DISHES_SHOW: (id: string) => `/admin/dishes/${id}`,
   DISHES_EDIT: (id: string) => `/admin/dishes/edit/${id}`,
 

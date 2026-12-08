@@ -31,6 +31,7 @@ export {
   removeCategory,
   slugExists,
   updateCategoryRecord,
+  countCategoryDishes,
 } from './categories.repository';
 export type {
   CategoriesPageResult,

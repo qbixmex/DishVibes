@@ -6,11 +6,11 @@ import Link from 'next/link';
 import { UtensilsCrossed } from 'lucide-react';
 import { getCategoryName } from '@/shared/data/categories';
 import { formatCurrency } from '@/lib/utils';
-import type { Dish } from '@/shared/interfaces/dish.interface';
+import type { StaticDish } from '@/shared/interfaces/dish.interface';
 import styles from './styles.module.css';
 
 type Props = Readonly<{
-  dish: Dish;
+  dish: StaticDish;
   index: number;
   isActive: boolean;
   onActivate: () => void;
