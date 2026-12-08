@@ -138,10 +138,44 @@
   gap: --spacing(3);
 }
 
-.pagination {
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: --spacing(4);
+  margin-top: --spacing(6);
+}
+
+.summary {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  color: var(--color-muted-foreground);
+}
+
+.footerPagination {
   display: flex;
   justify-content: center;
-  margin-top: --spacing(10);
+}
+
+.footerPerPage {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@variant md {
+  .footer {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: --spacing(4);
+  }
+
+  .summary {
+    justify-self: start;
+  }
+
+  .footerPerPage {
+    justify-self: end;
+  }
 }
 
 .empty {

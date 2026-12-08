@@ -34,6 +34,7 @@ import type { DishWithCategory } from '@/shared/interfaces/dish.interface';
 import type { Pagination as PaginationData } from '@/shared/interfaces/pagination.interface';
 import { formatCurrency } from '@/lib/utils';
 import { DeleteDish } from './delete-dish';
+import { DishesPerPage } from './dishes-per-page';
 import { EditDish } from './edit-dish';
 import { ShowDish } from './show-dish';
 import { useReorderDishes } from './use-reorder-dishes';
@@ -172,12 +173,18 @@ const SortableDishRow: FC<SortableDishRowProps> = ({ dish, disabled }) => {
 type Props = Readonly<{
   dishes: DishWithCategory[];
   pagination: PaginationData | null;
+  total: number;
+  pageSize: number | 'all';
+  hasCategory: boolean;
   reorderCategoryId: string | null;
 }>;
 
 export const DishesTableContent: FC<Props> = ({
   dishes,
   pagination,
+  total,
+  pageSize,
+  hasCategory,
   reorderCategoryId,
 }) => {
   const { items, isSaving, handleDragEnd } = useReorderDishes(
@@ -193,6 +200,16 @@ export const DishesTableContent: FC<Props> = ({
       coordinateGetter: sortableKeyboardCoordinates,
     }),
   );
+
+  const currentPage = pagination?.currentPage ?? 1;
+  const start =
+    pageSize === 'all' ? 1 : (currentPage - 1) * pageSize + 1;
+  const end =
+    pageSize === 'all' ? total : Math.min(currentPage * pageSize, total);
+  const summary =
+    total === 1
+      ? 'Showing 1 of 1 dish'
+      : `Showing ${start}–${end} of ${total} dishes`;
 
   return (
     <div className={styles.wrapper}>
@@ -248,9 +265,19 @@ export const DishesTableContent: FC<Props> = ({
         </DndContext>
       </div>
 
-      {pagination && pagination.totalPages > 1 && (
-        <div className={styles.pagination}>
-          <Pagination totalPages={pagination.totalPages} />
+      {!reorderCategoryId && (
+        <div className={styles.footer}>
+          <p className={styles.summary} aria-live="polite">
+            {summary}
+          </p>
+          <div className={styles.footerPagination}>
+            {pagination && pagination.totalPages > 1 && (
+              <Pagination totalPages={pagination.totalPages} />
+            )}
+          </div>
+          <div className={styles.footerPerPage}>
+            <DishesPerPage hasCategory={hasCategory} />
+          </div>
         </div>
       )}
     </div>

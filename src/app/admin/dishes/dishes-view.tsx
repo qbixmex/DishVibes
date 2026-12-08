@@ -16,6 +16,7 @@ type Props = Readonly<{
     page?: string;
     category?: string;
     featured?: string;
+    perPage?: string;
   }>;
 }>;
 
@@ -25,6 +26,7 @@ export const DishesView: FC<Props> = async ({ searchParams }) => {
     page = '1',
     category = '',
     featured = '',
+    perPage = '',
   } = await searchParams;
   const categoryOptions = await fetchDishCategoryOptions();
 
@@ -50,7 +52,7 @@ export const DishesView: FC<Props> = async ({ searchParams }) => {
                 : 'Select a category to reorder its dishes.'}
             </p>
             <Suspense
-              key={`${query}-${page}-${category}-${featured}`}
+              key={`${query}-${page}-${category}-${featured}-${perPage}`}
               fallback={<DishesTableSkeleton />}
             >
               <DishesTable
@@ -58,6 +60,7 @@ export const DishesView: FC<Props> = async ({ searchParams }) => {
                 currentPage={page}
                 category={category}
                 featured={featured}
+                perPage={perPage}
               />
             </Suspense>
           </CardContent>

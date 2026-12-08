@@ -7,6 +7,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty';
+import { resolveDishesPerPage } from '@/shared/constants/dish';
 import { fetchCategoryDishesAction, fetchDishesAction } from '../(actions)';
 import { DishesTableContent } from './dishes-table-content';
 import styles from './dishes-table.module.css';
@@ -16,6 +17,7 @@ type Props = Readonly<{
   currentPage: string;
   category: string;
   featured: string;
+  perPage: string;
 }>;
 
 const NoDishes: FC = () => (
@@ -41,6 +43,7 @@ export const DishesTable: FC<Props> = async ({
   currentPage,
   category,
   featured,
+  perPage,
 }) => {
   const isReorderMode =
     Boolean(category) && query.trim() === '' && featured === '';
@@ -57,18 +60,26 @@ export const DishesTable: FC<Props> = async ({
         key={`category-${category}-${dishes.map((dish) => dish.id).join('|')}`}
         dishes={dishes}
         pagination={null}
+        total={dishes.length}
+        pageSize="all"
+        hasCategory
         reorderCategoryId={category}
       />
     );
   }
 
   const pageNumber = Number(currentPage);
+  const pageSize = resolveDishesPerPage(perPage, Boolean(category));
   const options: {
     page?: number;
+    take?: number | 'all';
     searchTerm: string;
     categoryId?: string;
     featured?: boolean;
-  } = { searchTerm: query };
+  } = {
+    searchTerm: query,
+    take: pageSize,
+  };
 
   if (Number.isInteger(pageNumber) && pageNumber > 1) {
     options.page = pageNumber;
@@ -82,7 +93,8 @@ export const DishesTable: FC<Props> = async ({
     options.featured = featured === 'true';
   }
 
-  const { dishes = [], pagination } = await fetchDishesAction(options);
+  const { dishes = [], pagination, total = 0 } =
+    await fetchDishesAction(options);
 
   if (!dishes || dishes.length === 0) {
     return <NoDishes />;
@@ -95,6 +107,9 @@ export const DishesTable: FC<Props> = async ({
         .join('|')}`}
       dishes={dishes}
       pagination={pagination}
+      total={total ?? 0}
+      pageSize={pageSize}
+      hasCategory={Boolean(category)}
       reorderCategoryId={null}
     />
   );

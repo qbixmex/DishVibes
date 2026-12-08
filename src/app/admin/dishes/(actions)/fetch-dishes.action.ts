@@ -8,7 +8,7 @@ import type {
 
 type Options = Readonly<{
   page?: number;
-  take?: number;
+  take?: number | 'all';
   searchTerm?: string;
   categoryId?: string;
   featured?: boolean;

@@ -8,7 +8,7 @@ export type CacheInput = Readonly<{
   categoryId?: string;
   featured?: boolean;
   page?: number;
-  take?: number;
+  take?: number | 'all';
 }>;
 
 export type { DishWithCategory };
@@ -21,6 +21,7 @@ export type ResponseFetchAction = Promise<{
     currentPage: number;
     totalPages: number;
   } | null;
+  total: number | null;
 }>;
 
 export const fetchDishesCached = async ({

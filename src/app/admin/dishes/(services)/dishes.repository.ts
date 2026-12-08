@@ -70,13 +70,14 @@ export type DishesQuery = Readonly<{
   categoryId?: string;
   featured?: boolean;
   page?: number;
-  take?: number;
+  take?: number | 'all';
 }>;
 
 export type DishesPageResult = Readonly<{
   dishes: DishWithCategory[];
   currentPage: number;
   totalPages: number;
+  total: number;
 }>;
 
 export const findDishes = async ({
@@ -103,9 +104,16 @@ export const findDishes = async ({
       : {}),
   };
 
-  const total = await prisma.dish.count({ where });
-  const totalPages = Math.max(1, Math.ceil(total / take));
-  const currentPage = Math.min(Math.max(page, 1), totalPages);
+  let total = 0;
+  let totalPages = 1;
+  let currentPage = 1;
+
+  if (take !== 'all') {
+    total = await prisma.dish.count({ where });
+
+    totalPages = Math.max(1, Math.ceil(total / take));
+    currentPage = Math.min(Math.max(page, 1), totalPages);
+  }
 
   const dishes = await prisma.dish.findMany({
     where,
@@ -115,14 +123,18 @@ export const findDishes = async ({
       { sortOrder: 'asc' },
       { name: 'asc' },
     ],
-    skip: (currentPage - 1) * take,
-    take,
+    ...(take === 'all' ? {} : { skip: (currentPage - 1) * take, take }),
   });
+
+  if (take === 'all') {
+    total = dishes.length;
+  }
 
   return {
     dishes: dishes.map(toDishWithCategory),
     currentPage,
     totalPages,
+    total,
   };
 };
 

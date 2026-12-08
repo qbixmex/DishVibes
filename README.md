@@ -207,6 +207,10 @@ The admin dishes CRUD (`/admin/dishes`) is backed by Prisma:
   no search or featured filter is active. That view loads the whole category
   (without pagination); the new order is persisted contiguously (1..N) in a
   transaction and the API rejects stale payloads.
+- The page size lives in the `perPage` URL param: `8/12/24/50/100/All` for all
+  dishes and `8/12/24/All` for a selected category. `All` loads every matching
+  dish without pagination. The table footer shows `Showing 1–8 of 24 dishes`,
+  the pagination in the middle and the page-size selector on the right.
 - `src/app/admin/dishes/(actions)/upload-dish-image.action.ts` validates the
   file (JPEG, PNG, WebP or AVIF, up to 5 MB) and uploads it to Cloudinary under
   `dish-vibes/dishes`.
