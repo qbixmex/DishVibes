@@ -81,61 +81,28 @@ export const DishDetailsView: FC<Props> = async ({ params }) => {
           </CardAction>
         </CardHeader>
         <CardContent>
-          <div className={styles.imageWrapper}>
-            <Image
-              src={dish.imageUrl}
-              alt={dish.name}
-              width={240}
-              height={240}
-              className={styles.image}
-            />
-          </div>
+          <div className={styles.content}>
+            <div className={styles.imageColumn}>
+              <div className={styles.imageWrapper}>
+                <Image
+                  src={dish.imageUrl}
+                  alt={dish.name}
+                  fill
+                  sizes="(min-width: 1024px) 50vw, 100vw"
+                  className={styles.image}
+                />
+              </div>
 
-          <Table>
-            <TableBody>
-              <TableRow>
-                <TableHead className={styles.label}>Name:</TableHead>
-                <TableCell>{dish.name || 'N/A'}</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableHead className={styles.label}>Slug:</TableHead>
-                <TableCell className={styles.slug}>{dish.slug}</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableHead className={styles.label}>Category:</TableHead>
-                <TableCell>{categoryName ?? dish.categoryId}</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableHead className={styles.label}>Price:</TableHead>
-                <TableCell>{formatCurrency(dish.price)}</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableHead className={styles.label}>Description:</TableHead>
-                <TableCell className={styles.description}>
-                  {dish.description}
-                </TableCell>
-              </TableRow>
-              <TableRow>
-                <TableHead className={styles.label}>Featured:</TableHead>
-                <TableCell>
-                  <Badge variant={dish.featured ? 'default' : 'outline'}>
-                    {dish.featured ? 'featured' : 'regular'}
-                  </Badge>
-                </TableCell>
-              </TableRow>
-              <TableRow>
-                <TableHead className={styles.label}>Active:</TableHead>
-                <TableCell>
-                  <Badge variant={dish.isActive ? 'default' : 'secondary'}>
-                    {dish.isActive ? 'active' : 'inactive'}
-                  </Badge>
-                </TableCell>
-              </TableRow>
-              <TableRow>
-                <TableHead className={styles.label}>Aliases:</TableHead>
-                <TableCell>
+              <div className={styles.extraDetails}>
+                <div className={styles.detailItem}>
+                  <h3 className={styles.detailLabel}>Description</h3>
+                  <p className={styles.description}>{dish.description}</p>
+                </div>
+
+                <div className={styles.detailItem}>
+                  <h3 className={styles.detailLabel}>Aliases</h3>
                   {dish.aliases.length === 0 ? (
-                    'N/A'
+                    <p className={styles.emptyValue}>N/A</p>
                   ) : (
                     <div className={styles.aliases}>
                       {dish.aliases.map((alias) => (
@@ -149,28 +116,74 @@ export const DishDetailsView: FC<Props> = async ({ params }) => {
                       ))}
                     </div>
                   )}
-                </TableCell>
-              </TableRow>
-              <TableRow>
-                <TableHead className={styles.label}>
-                  Order in category:
-                </TableHead>
-                <TableCell>{dish.sortOrder}</TableCell>
-              </TableRow>
-              <TableRow>
-                <TableHead className={styles.label}>Created at:</TableHead>
-                <TableCell>
-                  {format(new Date(dish.createdAt), 'PPP', { locale: enUS })}
-                </TableCell>
-              </TableRow>
-              <TableRow>
-                <TableHead className={styles.label}>Updated at:</TableHead>
-                <TableCell>
-                  {format(new Date(dish.updatedAt), 'PPP', { locale: enUS })}
-                </TableCell>
-              </TableRow>
-            </TableBody>
-          </Table>
+                </div>
+
+                <div className={styles.timestamps}>
+                  <div className={styles.detailItem}>
+                    <h3 className={styles.detailLabel}>Created at</h3>
+                    <p className={styles.detailValue}>
+                      {format(new Date(dish.createdAt), 'PPP', {
+                        locale: enUS,
+                      })}
+                    </p>
+                  </div>
+                  <div className={styles.detailItem}>
+                    <h3 className={styles.detailLabel}>Updated at</h3>
+                    <p className={styles.detailValue}>
+                      {format(new Date(dish.updatedAt), 'PPP', {
+                        locale: enUS,
+                      })}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className={styles.dataColumn}>
+              <Table>
+                <TableBody>
+                  <TableRow>
+                    <TableHead className={styles.label}>Name:</TableHead>
+                    <TableCell>{dish.name || 'N/A'}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableHead className={styles.label}>Slug:</TableHead>
+                    <TableCell className={styles.slug}>{dish.slug}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableHead className={styles.label}>Category:</TableHead>
+                    <TableCell>{categoryName ?? dish.categoryId}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableHead className={styles.label}>Price:</TableHead>
+                    <TableCell>{formatCurrency(dish.price)}</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableHead className={styles.label}>Featured:</TableHead>
+                    <TableCell>
+                      <Badge variant={dish.featured ? 'default' : 'outline'}>
+                        {dish.featured ? 'featured' : 'regular'}
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableHead className={styles.label}>Active:</TableHead>
+                    <TableCell>
+                      <Badge variant={dish.isActive ? 'default' : 'outline'}>
+                        {dish.isActive ? 'active' : 'inactive'}
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableHead className={styles.label}>
+                      Order in category:
+                    </TableHead>
+                    <TableCell>{dish.sortOrder}</TableCell>
+                  </TableRow>
+                </TableBody>
+              </Table>
+            </div>
+          </div>
         </CardContent>
       </Card>
     </div>
