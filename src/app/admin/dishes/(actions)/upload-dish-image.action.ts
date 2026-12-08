@@ -1,6 +1,17 @@
 'use server';
 
-import { v2 as cloudinary } from 'cloudinary';
+import {
+  DISH_IMAGE_ACCEPTED_TYPES,
+  DISH_IMAGE_EMPTY_ERROR,
+  DISH_IMAGE_MAX_SIZE,
+  DISH_IMAGE_SIZE_ERROR,
+  DISH_IMAGE_TYPE_ERROR,
+} from '@/shared/constants/dish-image';
+import {
+  createCloudinaryClient,
+  DISH_IMAGE_FOLDER,
+  resolveCloudinaryCredentials,
+} from '../(services)/cloudinary.service';
 
 export type UploadDishImageAction = Promise<{
   ok: boolean;
@@ -9,14 +20,7 @@ export type UploadDishImageAction = Promise<{
   imageUrl: string | null;
 }>;
 
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
-const ALLOWED_IMAGE_TYPES = new Set([
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'image/avif',
-]);
-const DISH_IMAGE_FOLDER = 'dish-vibes/dishes';
+const ALLOWED_IMAGE_TYPES = new Set(DISH_IMAGE_ACCEPTED_TYPES);
 
 /**
  * TODO: add the admin session guard once authentication is available.
@@ -38,26 +42,33 @@ export const uploadDishImageAction = async (
   if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
     return {
       ok: false,
-      message: 'The image must be a JPEG, PNG, WebP or AVIF file',
+      message: DISH_IMAGE_TYPE_ERROR,
       statusCode: 400,
       imageUrl: null,
     };
   }
 
-  if (file.size === 0 || file.size > MAX_IMAGE_SIZE) {
+  if (file.size === 0) {
     return {
       ok: false,
-      message: 'The image must be smaller than 5 MB',
+      message: DISH_IMAGE_EMPTY_ERROR,
       statusCode: 400,
       imageUrl: null,
     };
   }
 
-  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
-  const apiKey = process.env.CLOUDINARY_API_KEY;
-  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+  if (file.size > DISH_IMAGE_MAX_SIZE) {
+    return {
+      ok: false,
+      message: DISH_IMAGE_SIZE_ERROR,
+      statusCode: 400,
+      imageUrl: null,
+    };
+  }
 
-  if (!cloudName || !apiKey || !apiSecret) {
+  const credentials = resolveCloudinaryCredentials();
+
+  if (!credentials) {
     return {
       ok: false,
       message: 'Image uploads are not configured yet',
@@ -67,12 +78,7 @@ export const uploadDishImageAction = async (
   }
 
   try {
-    cloudinary.config({
-      cloud_name: cloudName,
-      api_key: apiKey,
-      api_secret: apiSecret,
-      secure: true,
-    });
+    const cloudinary = await createCloudinaryClient(credentials);
 
     const buffer = Buffer.from(await file.arrayBuffer());
     const dataUri = `data:${file.type};base64,${buffer.toString('base64')}`;

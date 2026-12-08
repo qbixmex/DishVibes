@@ -71,9 +71,11 @@ cp .env.example .env
 `DATABASE_URL` is used by Prisma. Both must point to the same database and
 credentials.
 
-The admin dish form uploads images to Cloudinary. Fill `CLOUDINARY_CLOUD_NAME`,
-`CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` in `.env` to enable it;
-without them the upload action reports that image uploads are not configured.
+The admin dish form uploads images to Cloudinary. Set `CLOUDINARY_URL` in `.env` using
+the format `cloudinary://API_KEY:API_SECRET@CLOUD_NAME`, or set
+`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` individually.
+The separate variables take precedence over `CLOUDINARY_URL`. Without complete
+credentials the upload action reports that image uploads are not configured.
 
 Then install the dependencies with `bun install`.
 
