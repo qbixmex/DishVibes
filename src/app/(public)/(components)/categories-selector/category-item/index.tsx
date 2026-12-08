@@ -1,15 +1,10 @@
 import type { FC } from "react";
 import { cn } from "cn";
-import type { LucideIcon } from "lucide-react";
-import type { Category } from "@/shared/interfaces/category.interface";
+import type { StaticCategory } from "@/shared/interfaces/category.interface";
 import styles from './styles.module.css';
 
-interface CategoryGroup extends Category {
-  icon: LucideIcon;
-}
-
 type Props = Readonly<{
-  category: CategoryGroup;
+  category: StaticCategory;
   isSelected: boolean;
   onSelect: (categoryId: string) => void;
 }>;

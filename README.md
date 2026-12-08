@@ -144,8 +144,10 @@ bun run db:seed
 ```
 
 The seed is idempotent (it upserts by email), so it can be run multiple times.
-It creates the 16 demo users (`usr_0001` to `usr_0016`) and every one of them
+It creates 16 demo users (`usr_0001` to `usr_0016`) and every one of them
 uses `Password123!` as the password. Passwords are stored hashed with scrypt.
+It also seeds the 9 initial categories (upserted by `slug`), including their
+aliases, icon and a 1-based `sortOrder` (1 to 9).
 
 ## Admin users
 
@@ -159,3 +161,23 @@ The admin users CRUD (`/admin/users`) is backed by Prisma:
 
 `users.db.ts` is kept as an in-memory helper for reference, but no service
 imports it anymore.
+
+## Admin categories
+
+The admin categories CRUD (`/admin/categories`) is backed by Prisma:
+
+- `prisma/schema.prisma` defines `Category` with `name` and `slug` unique,
+  `aliases` as a Postgres text array, a persisted Lucide `icon` name and a
+  1-based `sortOrder`.
+- `src/app/admin/categories/(services)/categories.repository.ts` holds the
+  queries, normalizes `name`, `slug`, `aliases` and `icon`, and assigns the
+  next `sortOrder` when the form leaves it empty.
+- `src/app/admin/categories/(services)/*.api.ts` validate uniqueness of name,
+  slug and global aliases, and map Prisma errors (`P2002`, `P2025`) to
+  HTTP-like status codes.
+- Server actions invalidate the `admin-categories` and `admin-category-<id>`
+  cache tags after every mutation.
+- The icon catalog lives in `src/shared/constants/category-icons.ts`: around 54
+  food, drink and appliance icons grouped by topic and rendered through a
+  searchable picker. The public pages still read the static list from
+  `src/shared/data/categories.ts`.

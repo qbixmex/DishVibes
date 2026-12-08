@@ -1,10 +1,10 @@
-import { LayoutGrid, Pizza, type LucideIcon } from 'lucide-react';
+import { LayoutGrid, Pizza } from 'lucide-react';
 import { CategoryItem } from '@/app/(public)/(components)/categories-selector/category-item';
-import type { Category } from '@/shared/interfaces/category.interface';
+import type { StaticCategory } from '@/shared/interfaces/category.interface';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-type CategoryFixture = Category & { icon: LucideIcon };
+type CategoryFixture = StaticCategory;
 
 const featuredCategory: CategoryFixture = {
   id: '1eb02c49',
