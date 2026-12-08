@@ -462,6 +462,7 @@ describe('Tests on the Prisma dishes repository', () => {
 
     await insertDish({
       ...dishesMock[0],
+      imageUrl: dishesMock[0].imageUrl ?? '',
       price: 12.9,
     });
 

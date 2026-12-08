@@ -25,7 +25,11 @@ export const EditDishForm: FC<Props> = ({ dish, categoryOptions }) => {
         onSubmit={form.handleSubmit(onSubmit)}
         noValidate
       >
-        <FormFields categoryOptions={categoryOptions} />
+        <FormFields
+          categoryOptions={categoryOptions}
+          persistedDishId={dish.id}
+          originalImageUrl={dish.imageUrl ?? ''}
+        />
 
         <div className={styles.actions}>
           <Button

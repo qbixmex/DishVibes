@@ -76,6 +76,15 @@ describe('Tests on updateDishAction', () => {
     expect(mockUpdateTag).toHaveBeenCalledTimes(2);
   });
 
+  test('Should send null when the image is empty', async () => {
+    await updateDishAction(createDishFormData({ imageUrl: '' }), dishId);
+
+    expect(mockUpdateDishApi).toHaveBeenCalledWith(
+      dishId,
+      expect.objectContaining({ imageUrl: null }),
+    );
+  });
+
   test('Should accept a comma separated aliases value', async () => {
     await updateDishAction(
       createDishFormData({ aliases: 'Pizza, Slice' }),

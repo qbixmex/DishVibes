@@ -112,6 +112,21 @@ describe('Tests on DishDetailsView', () => {
     ).toHaveAttribute('href', `/admin/dishes/edit/${dish.id}`);
   });
 
+  test('Should render a placeholder when the dish has no image', async () => {
+    mocks.fetchDishAction.mockResolvedValue({
+      ok: true,
+      message: 'Dish fetched successfully',
+      dish: { ...dish, imageUrl: null },
+    });
+
+    await renderComponent();
+
+    expect(screen.getByText('No image')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /delete image/i }),
+    ).not.toBeInTheDocument();
+  });
+
   test('Should fall back to the category id when the category cannot be fetched', async () => {
     mocks.fetchCategoryAction.mockResolvedValue({
       ok: false,

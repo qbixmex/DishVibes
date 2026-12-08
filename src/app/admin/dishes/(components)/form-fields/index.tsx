@@ -16,9 +16,15 @@ import styles from './styles.module.css';
 
 type Props = Readonly<{
   categoryOptions: DishCategoryOption[];
+  persistedDishId?: string;
+  originalImageUrl?: string;
 }>;
 
-export const FormFields: FC<Props> = ({ categoryOptions }) => {
+export const FormFields: FC<Props> = ({
+  categoryOptions,
+  persistedDishId,
+  originalImageUrl,
+}) => {
   return (
     <>
       <div className={styles.row}>
@@ -43,7 +49,10 @@ export const FormFields: FC<Props> = ({ categoryOptions }) => {
 
       <div className={styles.row}>
         <div className={styles.column}>
-          <ImageField />
+          <ImageField
+            persistedDishId={persistedDishId}
+            originalImageUrl={originalImageUrl}
+          />
         </div>
         <div className={styles.column}>
           <div className={styles.switches}>

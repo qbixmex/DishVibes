@@ -3,7 +3,7 @@
 import type { FC, ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { GripVertical } from 'lucide-react';
+import { GripVertical, ImageOff } from 'lucide-react';
 import {
   DndContext,
   KeyboardSensor,
@@ -62,13 +62,19 @@ const DishCells: FC<DishCellsProps> = ({ dish, orderHandle }) => {
           aria-label={`View ${dish.name}`}
           className={styles.imageLink}
         >
-          <Image
-            src={dish.imageUrl}
-            alt={dish.name}
-            width={48}
-            height={48}
-            className={styles.image}
-          />
+          {dish.imageUrl ? (
+            <Image
+              src={dish.imageUrl}
+              alt={dish.name}
+              width={48}
+              height={48}
+              className={styles.image}
+            />
+          ) : (
+            <span className={styles.imagePlaceholder} aria-label="No image">
+              <ImageOff aria-hidden="true" />
+            </span>
+          )}
         </Link>
       </TableCell>
       <TableCell>

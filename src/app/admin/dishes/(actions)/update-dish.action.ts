@@ -56,7 +56,7 @@ export const updateDishAction = async (
     name: dishVerified.data.name,
     slug: dishVerified.data.slug,
     description: dishVerified.data.description,
-    imageUrl: dishVerified.data.imageUrl,
+    imageUrl: dishVerified.data.imageUrl.trim() || null,
     price: dishVerified.data.price,
     categoryId: dishVerified.data.categoryId,
     featured: dishVerified.data.featured,

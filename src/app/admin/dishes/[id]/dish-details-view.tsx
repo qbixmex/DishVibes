@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { format } from 'date-fns';
 import { enUS } from 'date-fns/locale';
-import { Pencil } from 'lucide-react';
+import { ImageOff, Pencil } from 'lucide-react';
 import {
   Card,
   CardAction,
@@ -30,6 +30,7 @@ import { ADMIN_ROUTES } from '@/shared/constants/admin.routes';
 import type { Dish } from '@/shared/interfaces/dish.interface';
 import { formatCurrency } from '@/lib/utils';
 import { fetchCategoryAction } from '@/app/admin/categories/(actions)';
+import { DeleteDishImage } from '../(components)/delete-dish-image';
 import { fetchDishAction } from '../(actions)';
 import styles from './dish-details-view.module.css';
 
@@ -84,13 +85,26 @@ export const DishDetailsView: FC<Props> = async ({ params }) => {
           <div className={styles.content}>
             <div className={styles.imageColumn}>
               <div className={styles.imageWrapper}>
-                <Image
-                  src={dish.imageUrl}
-                  alt={dish.name}
-                  fill
-                  sizes="(min-width: 1024px) 50vw, 100vw"
-                  className={styles.image}
-                />
+                {dish.imageUrl ? (
+                  <>
+                    <Image
+                      src={dish.imageUrl}
+                      alt={dish.name}
+                      fill
+                      sizes="(min-width: 1024px) 50vw, 100vw"
+                      className={styles.image}
+                    />
+                    <DeleteDishImage
+                      imageUrl={dish.imageUrl}
+                      persistedDishId={dish.id}
+                    />
+                  </>
+                ) : (
+                  <div className={styles.imagePlaceholder}>
+                    <ImageOff aria-hidden="true" />
+                    <span>No image</span>
+                  </div>
+                )}
               </div>
 
               <div className={styles.extraDetails}>

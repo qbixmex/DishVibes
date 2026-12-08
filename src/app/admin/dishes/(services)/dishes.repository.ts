@@ -300,7 +300,12 @@ export type CreateDishRecord = Readonly<{
   categoryId: string;
 }>;
 
-export type UpdateDishRecord = Partial<CreateDishRecord>;
+export type UpdateDishRecord = Omit<
+  Partial<CreateDishRecord>,
+  'imageUrl'
+> & {
+  imageUrl?: string | null;
+};
 
 const toDishData = (data: UpdateDishRecord): Prisma.DishUpdateInput => {
   const result: Prisma.DishUpdateInput = {};
@@ -310,7 +315,9 @@ const toDishData = (data: UpdateDishRecord): Prisma.DishUpdateInput => {
   if (data.description !== undefined) {
     result.description = data.description.trim();
   }
-  if (data.imageUrl !== undefined) result.imageUrl = data.imageUrl.trim();
+  if (data.imageUrl !== undefined) {
+    result.imageUrl = data.imageUrl?.trim() || null;
+  }
   if (data.price !== undefined) result.price = data.price.toFixed(2);
   if (data.featured !== undefined) result.featured = data.featured;
   if (data.isActive !== undefined) result.isActive = data.isActive;

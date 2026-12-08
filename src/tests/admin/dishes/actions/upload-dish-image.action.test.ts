@@ -13,8 +13,12 @@ vi.mock('cloudinary', () => ({
 }));
 
 import { uploadDishImageAction } from '@/app/admin/dishes/(actions)/upload-dish-image.action';
-
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+import {
+  DISH_IMAGE_EMPTY_ERROR,
+  DISH_IMAGE_MAX_SIZE,
+  DISH_IMAGE_SIZE_ERROR,
+  DISH_IMAGE_TYPE_ERROR,
+} from '@/shared/constants/dish-image';
 
 const pngBytes = () => new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
 
@@ -36,6 +40,7 @@ const stubCloudinaryEnv = (): void => {
   vi.stubEnv('CLOUDINARY_CLOUD_NAME', 'dish-vibes-cloud');
   vi.stubEnv('CLOUDINARY_API_KEY', 'api-key');
   vi.stubEnv('CLOUDINARY_API_SECRET', 'api-secret');
+  vi.stubEnv('CLOUDINARY_URL', '');
 };
 
 describe('Tests on uploadDishImageAction', () => {
@@ -83,9 +88,7 @@ describe('Tests on uploadDishImageAction', () => {
 
     expect(result.ok).toBe(false);
     expect(result.statusCode).toBe(400);
-    expect(result.message).toBe(
-      'The image must be a JPEG, PNG, WebP or AVIF file',
-    );
+    expect(result.message).toBe(DISH_IMAGE_TYPE_ERROR);
     expect(mockCloudinaryUpload).not.toHaveBeenCalled();
   });
 
@@ -96,27 +99,35 @@ describe('Tests on uploadDishImageAction', () => {
 
     expect(result.ok).toBe(false);
     expect(result.statusCode).toBe(400);
-    expect(result.message).toBe('The image must be smaller than 5 MB');
+    expect(result.message).toBe(DISH_IMAGE_EMPTY_ERROR);
     expect(mockCloudinaryUpload).not.toHaveBeenCalled();
   });
 
-  test('Should reject a file bigger than 5 MB', async () => {
+  test('Should reject a file bigger than 2 MB', async () => {
     const result = await uploadDishImageAction(
       createFormData(
-        createFile(new Uint8Array(MAX_IMAGE_SIZE + 1), 'huge.png', 'image/png'),
+        createFile(
+          new Uint8Array(DISH_IMAGE_MAX_SIZE + 1),
+          'huge.png',
+          'image/png',
+        ),
       ),
     );
 
     expect(result.ok).toBe(false);
     expect(result.statusCode).toBe(400);
-    expect(result.message).toBe('The image must be smaller than 5 MB');
+    expect(result.message).toBe(DISH_IMAGE_SIZE_ERROR);
     expect(mockCloudinaryUpload).not.toHaveBeenCalled();
   });
 
-  test('Should accept a file of exactly 5 MB', async () => {
+  test('Should accept a file of exactly 2 MB', async () => {
     const result = await uploadDishImageAction(
       createFormData(
-        createFile(new Uint8Array(MAX_IMAGE_SIZE), 'limit.png', 'image/png'),
+        createFile(
+          new Uint8Array(DISH_IMAGE_MAX_SIZE),
+          'limit.png',
+          'image/png',
+        ),
       ),
     );
 
@@ -128,6 +139,62 @@ describe('Tests on uploadDishImageAction', () => {
     vi.stubEnv('CLOUDINARY_CLOUD_NAME', '');
     vi.stubEnv('CLOUDINARY_API_KEY', '');
     vi.stubEnv('CLOUDINARY_API_SECRET', '');
+
+    const result = await uploadDishImageAction(createFormData(createFile()));
+
+    expect(result).toEqual({
+      ok: false,
+      message: 'Image uploads are not configured yet',
+      statusCode: 503,
+      imageUrl: null,
+    });
+    expect(mockCloudinaryConfig).not.toHaveBeenCalled();
+    expect(mockCloudinaryUpload).not.toHaveBeenCalled();
+  });
+
+  test('Should use CLOUDINARY_URL when the separate variables are missing', async () => {
+    vi.stubEnv('CLOUDINARY_CLOUD_NAME', '');
+    vi.stubEnv('CLOUDINARY_API_KEY', '');
+    vi.stubEnv('CLOUDINARY_API_SECRET', '');
+    vi.stubEnv(
+      'CLOUDINARY_URL',
+      'cloudinary://url-key:url-secret@url-cloud',
+    );
+
+    const result = await uploadDishImageAction(createFormData(createFile()));
+
+    expect(mockCloudinaryConfig).toHaveBeenCalledWith({
+      cloud_name: 'url-cloud',
+      api_key: 'url-key',
+      api_secret: 'url-secret',
+      secure: true,
+    });
+    expect(mockCloudinaryUpload).toHaveBeenCalledTimes(1);
+    expect(result.ok).toBe(true);
+  });
+
+  test('Should prefer the separate variables over CLOUDINARY_URL', async () => {
+    vi.stubEnv(
+      'CLOUDINARY_URL',
+      'cloudinary://url-key:url-secret@url-cloud',
+    );
+
+    const result = await uploadDishImageAction(createFormData(createFile()));
+
+    expect(mockCloudinaryConfig).toHaveBeenCalledWith({
+      cloud_name: 'dish-vibes-cloud',
+      api_key: 'api-key',
+      api_secret: 'api-secret',
+      secure: true,
+    });
+    expect(result.ok).toBe(true);
+  });
+
+  test('Should return 503 when CLOUDINARY_URL has no cloud name', async () => {
+    vi.stubEnv('CLOUDINARY_CLOUD_NAME', '');
+    vi.stubEnv('CLOUDINARY_API_KEY', '');
+    vi.stubEnv('CLOUDINARY_API_SECRET', '');
+    vi.stubEnv('CLOUDINARY_URL', 'cloudinary://url-key:url-secret');
 
     const result = await uploadDishImageAction(createFormData(createFile()));
 

@@ -12,25 +12,79 @@ import {
   FieldLabel,
 } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import {
+  DISH_IMAGE_ACCEPT,
+  DISH_IMAGE_ACCEPTED_TYPES,
+  DISH_IMAGE_EMPTY_ERROR,
+  DISH_IMAGE_MAX_SIZE,
+  DISH_IMAGE_MAX_SIZE_LABEL,
+  DISH_IMAGE_SIZE_ERROR,
+  DISH_IMAGE_TYPE_ERROR,
+} from '@/shared/constants/dish-image';
 import type { CreateDishValues } from '@/shared/schemas';
 import { uploadDishImageAction } from '../../(actions)';
+import { DeleteDishImage } from '../delete-dish-image';
 import styles from './styles.module.css';
 
-export const ImageField: FC = () => {
+const getFileValidationError = (file: File): string | null => {
+  if (!DISH_IMAGE_ACCEPTED_TYPES.includes(file.type)) {
+    return DISH_IMAGE_TYPE_ERROR;
+  }
+
+  if (file.size === 0) return DISH_IMAGE_EMPTY_ERROR;
+  if (file.size > DISH_IMAGE_MAX_SIZE) return DISH_IMAGE_SIZE_ERROR;
+
+  return null;
+};
+
+type Props = Readonly<{
+  persistedDishId?: string;
+  originalImageUrl?: string;
+}>;
+
+export const ImageField: FC<Props> = ({
+  persistedDishId,
+  originalImageUrl = '',
+}) => {
   const { control } = useFormContext<CreateDishValues>();
   const [isUploading, setIsUploading] = useState(false);
+  const [originalRemoved, setOriginalRemoved] = useState(false);
+  const fallbackImageUrl = originalRemoved ? '' : originalImageUrl;
 
   return (
     <Controller
       name="imageUrl"
       control={control}
       render={({ field, fieldState }) => {
+        const isPersistedImage =
+          Boolean(persistedDishId) &&
+          field.value === originalImageUrl &&
+          !originalRemoved;
+
+        const handleDeleted = () => {
+          if (isPersistedImage) {
+            setOriginalRemoved(true);
+            field.onChange('');
+            return;
+          }
+
+          field.onChange(fallbackImageUrl);
+        };
+
         const handleFileChange = async (
           event: ChangeEvent<HTMLInputElement>,
         ) => {
           const file = event.target.files?.[0];
 
           if (!file) return;
+
+          const validationError = getFileValidationError(file);
+
+          if (validationError) {
+            toast.error(validationError);
+            event.target.value = '';
+            return;
+          }
 
           setIsUploading(true);
 
@@ -58,7 +112,10 @@ export const ImageField: FC = () => {
         return (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel htmlFor="dish-image">
-              Image <span className={styles.required}>*</span>
+              Image{' '}
+              {!persistedDishId && (
+                <span className={styles.required}>*</span>
+              )}
             </FieldLabel>
 
             <div className={styles.imageField}>
@@ -77,19 +134,30 @@ export const ImageField: FC = () => {
                     className={styles.imagePlaceholder}
                   />
                 )}
+
+                {field.value && (
+                  <DeleteDishImage
+                    imageUrl={field.value}
+                    persistedDishId={
+                      isPersistedImage ? persistedDishId : undefined
+                    }
+                    onDeleted={handleDeleted}
+                  />
+                )}
               </div>
 
               <div className={styles.imageControls}>
                 <Input
                   id="dish-image"
                   type="file"
-                  accept="image/jpeg,image/png,image/webp,image/avif"
+                  accept={DISH_IMAGE_ACCEPT}
                   disabled={isUploading}
                   onChange={handleFileChange}
                   aria-invalid={fieldState.invalid}
                 />
                 <FieldDescription>
-                  JPEG, PNG, WebP or AVIF, up to 5 MB. Uploaded to Cloudinary.
+                  JPEG, PNG, WebP or AVIF, up to {DISH_IMAGE_MAX_SIZE_LABEL}.
+                  Uploaded to Cloudinary.
                 </FieldDescription>
                 {isUploading && (
                   <p className={styles.uploading}>

@@ -383,6 +383,16 @@ describe('Tests on the edit dish schema', () => {
     expect(result.success).toBe(true);
   });
 
+  test('Should allow an empty image', () => {
+    const result = editDishSchema.safeParse({ ...validDish, imageUrl: '' });
+
+    expect(result.success).toBe(true);
+
+    if (result.success) {
+      expect(result.data.imageUrl).toBe('');
+    }
+  });
+
   test('Should reject duplicated aliases', () => {
     const result = editDishSchema.safeParse({
       ...validDish,

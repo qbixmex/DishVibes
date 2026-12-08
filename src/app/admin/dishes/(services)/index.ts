@@ -52,3 +52,14 @@ export type {
   UpdateDishRecord,
 } from './dishes.repository';
 export { getDishUniqueConstraintMessage } from './dish-errors';
+export {
+  createCloudinaryClient,
+  deleteDishImageFile,
+  DISH_IMAGE_FOLDER,
+  getDishImagePublicId,
+  resolveCloudinaryCredentials,
+} from './cloudinary.service';
+export type {
+  CloudinaryCredentials,
+  DeleteDishImageFileResult,
+} from './cloudinary.service';
