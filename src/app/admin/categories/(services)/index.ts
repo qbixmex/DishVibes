@@ -20,6 +20,11 @@ export type {
   UpdateCategoryApiInput,
   UpdateCategoryApiResult,
 } from './update-category.api';
+export { reorderCategoriesApi } from './reorder-categories.api';
+export type {
+  ReorderCategoriesApiInput,
+  ReorderCategoriesApiResult,
+} from './reorder-categories.api';
 export {
   CATEGORIES_PER_PAGE,
   aliasesInUse,
@@ -29,6 +34,7 @@ export {
   insertCategory,
   nameExists,
   removeCategory,
+  reorderCategories,
   slugExists,
   updateCategoryRecord,
   countCategoryDishes,
@@ -37,6 +43,8 @@ export type {
   CategoriesPageResult,
   CategoriesQuery,
   CreateCategoryRecord,
+  ReorderCategoriesInput,
+  ReorderCategoriesResult,
   UpdateCategoryRecord,
 } from './categories.repository';
 export { getCategoryUniqueConstraintMessage } from './category-errors';

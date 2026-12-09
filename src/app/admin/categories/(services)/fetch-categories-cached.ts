@@ -7,7 +7,7 @@ import type { Category } from './fetch-categories.api';
 export type CacheInput = Readonly<{
   searchTerm?: string;
   page?: number;
-  take?: number;
+  take?: number | 'all';
 }>;
 
 export type ResponseFetchAction = Promise<{
@@ -15,6 +15,7 @@ export type ResponseFetchAction = Promise<{
   message: string;
   categories: Category[] | null;
   pagination: Pagination | null;
+  total: number | null;
 }>;
 
 export const fetchCategoriesCached = async ({

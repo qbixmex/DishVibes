@@ -4,7 +4,7 @@ const { mockFindCategories } = vi.hoisted(() => ({
 
 vi.mock('@/app/admin/categories/(services)/categories.repository', () => ({
   findCategories: mockFindCategories,
-  CATEGORIES_PER_PAGE: 8,
+  CATEGORIES_PER_PAGE: 12,
 }));
 
 import { fetchCategoriesApi } from '@/app/admin/categories/(services)/fetch-categories.api';
@@ -14,6 +14,7 @@ const pageResult = {
   categories: categoriesMock,
   currentPage: 1,
   totalPages: 2,
+  total: 16,
 };
 
 describe('Tests on fetchCategoriesApi service', () => {
@@ -28,12 +29,13 @@ describe('Tests on fetchCategoriesApi service', () => {
     expect(mockFindCategories).toHaveBeenCalledWith({
       searchTerm: undefined,
       page: 1,
-      take: 8,
+      take: 12,
     });
     expect(result.ok).toBe(true);
     expect(result.message).toBe('Categories fetched successfully');
     expect(result.categories).toEqual(categoriesMock);
     expect(result.pagination).toEqual({ currentPage: 1, totalPages: 2 });
+    expect(result.total).toBe(16);
   });
 
   test('Should forward the search term and take values', async () => {
@@ -46,6 +48,18 @@ describe('Tests on fetchCategoriesApi service', () => {
     });
   });
 
+  test('Should accept the all page size', async () => {
+    const result = await fetchCategoriesApi({ take: 'all' });
+
+    expect(mockFindCategories).toHaveBeenCalledWith({
+      searchTerm: undefined,
+      page: undefined,
+      take: 'all',
+    });
+    expect(result.ok).toBe(true);
+    expect(result.total).toBe(16);
+  });
+
   test('Should reject non positive page values', async () => {
     const result = await fetchCategoriesApi({ page: 0 });
 
@@ -53,6 +67,7 @@ describe('Tests on fetchCategoriesApi service', () => {
     expect(result.message).toBe('Page and take must be positive integers');
     expect(result.categories).toBeNull();
     expect(result.pagination).toBeNull();
+    expect(result.total).toBeNull();
     expect(mockFindCategories).not.toHaveBeenCalled();
   });
 
@@ -62,6 +77,7 @@ describe('Tests on fetchCategoriesApi service', () => {
 
       expect(result.ok).toBe(false);
       expect(result.message).toBe('Page and take must be positive integers');
+      expect(result.total).toBeNull();
     }
 
     expect(mockFindCategories).not.toHaveBeenCalled();
@@ -76,5 +92,6 @@ describe('Tests on fetchCategoriesApi service', () => {
     expect(result.message).toBe('Categories could not be fetched');
     expect(result.categories).toBeNull();
     expect(result.pagination).toBeNull();
+    expect(result.total).toBeNull();
   });
 });
