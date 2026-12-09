@@ -4,11 +4,17 @@ import type { FC } from 'react';
 import { Suspense, use } from 'react';
 import dynamic from 'next/dynamic';
 import { CategoriesSelector } from './categories-selector';
-import { firstCategoryId } from '@/shared/data/categories';
+import {
+  findFeaturedCategory,
+  isFeaturedCategory,
+  resolveCategory,
+} from '@/lib/categories';
+import type { PublicCategory } from '@/shared/interfaces/category.interface';
 import { DishesSkeleton } from './dishes-grid/dishes-skeleton';
 import styles from './styles.module.css';
 
 type Props = Readonly<{
+  categories: readonly PublicCategory[];
   searchParams: Promise<{ category?: string }>;
 }>;
 
@@ -17,13 +23,22 @@ const DishesGrid = dynamic(
   { ssr: false, loading: () => <DishesSkeleton /> },
 );
 
-const DishesSectionContent: FC<Props> = ({ searchParams }) => {
+const DishesSectionContent: FC<Props> = ({ categories, searchParams }) => {
   const { category } = use(searchParams);
-  const categoryId = category === firstCategoryId ? null : category ?? null;
+  const resolvedCategory = resolveCategory(categories, category);
+  const featuredCategory = findFeaturedCategory(categories);
+  const selectedCategoryId = resolvedCategory?.id ?? featuredCategory?.id ?? null;
+  const categoryId =
+    resolvedCategory && !isFeaturedCategory(resolvedCategory)
+      ? resolvedCategory.id
+      : null;
 
   return (
     <>
-      <CategoriesSelector searchParams={{ category }} />
+      <CategoriesSelector
+        categories={categories}
+        searchParams={{ category }}
+      />
 
       <Suspense
         key={categoryId ?? 'featured'}
@@ -35,11 +50,14 @@ const DishesSectionContent: FC<Props> = ({ searchParams }) => {
   );
 };
 
-export const DishesSection: FC<Props> = ({ searchParams }) => {
+export const DishesSection: FC<Props> = ({ categories, searchParams }) => {
   return (
     <section className={styles.dishesSelector}>
       <Suspense fallback={<DishesSkeleton />}>
-        <DishesSectionContent searchParams={searchParams} />
+        <DishesSectionContent
+          categories={categories}
+          searchParams={searchParams}
+        />
       </Suspense>
     </section>
   );

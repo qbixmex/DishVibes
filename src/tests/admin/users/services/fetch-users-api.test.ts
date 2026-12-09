@@ -14,6 +14,7 @@ const pageResult = {
   users: usersMock,
   currentPage: 1,
   totalPages: 2,
+  total: 16,
 };
 
 describe('Tests on fetchUsersApi service', () => {
@@ -34,6 +35,27 @@ describe('Tests on fetchUsersApi service', () => {
     expect(result.message).toBe('Users fetched successfully');
     expect(result.users).toEqual(usersMock);
     expect(result.pagination).toEqual({ currentPage: 1, totalPages: 2 });
+    expect(result.total).toBe(16);
+  });
+
+  test('Should not paginate when take is all', async () => {
+    mockFindUsers.mockResolvedValue({
+      ...pageResult,
+      currentPage: 1,
+      totalPages: 1,
+      total: usersMock.length,
+    });
+
+    const result = await fetchUsersApi({ take: 'all' });
+
+    expect(mockFindUsers).toHaveBeenCalledWith({
+      searchTerm: undefined,
+      page: undefined,
+      take: 'all',
+    });
+    expect(result.ok).toBe(true);
+    expect(result.pagination).toBeNull();
+    expect(result.total).toBe(usersMock.length);
   });
 
   test('Should forward the search term and take values', async () => {
@@ -53,6 +75,7 @@ describe('Tests on fetchUsersApi service', () => {
     expect(result.message).toBe('Page and take must be positive integers');
     expect(result.users).toBeNull();
     expect(result.pagination).toBeNull();
+    expect(result.total).toBeNull();
     expect(mockFindUsers).not.toHaveBeenCalled();
   });
 
@@ -76,5 +99,6 @@ describe('Tests on fetchUsersApi service', () => {
     expect(result.message).toBe('Users could not be fetched');
     expect(result.users).toBeNull();
     expect(result.pagination).toBeNull();
+    expect(result.total).toBeNull();
   });
 });

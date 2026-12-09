@@ -26,6 +26,7 @@ const apiResult = {
     currentPage: 1,
     totalPages: 2,
   },
+  total: 16,
 };
 
 describe('Tests on fetchCategoriesCached', () => {
@@ -63,6 +64,7 @@ describe('Tests on fetchCategoriesCached', () => {
       message: 'Categories could not be fetched',
       categories: null,
       pagination: null,
+      total: null,
     });
 
     const result = await fetchCategoriesCached({});
@@ -71,5 +73,6 @@ describe('Tests on fetchCategoriesCached', () => {
     expect(result.message).toBe('Categories could not be fetched');
     expect(result.categories).toBeNull();
     expect(result.pagination).toBeNull();
+    expect(result.total).toBeNull();
   });
 });

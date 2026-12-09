@@ -17,6 +17,7 @@ const response = {
     currentPage: 1,
     totalPages: 2,
   },
+  total: 16,
 };
 
 describe('Tests on fetchCategoriesAction', () => {
@@ -40,6 +41,16 @@ describe('Tests on fetchCategoriesAction', () => {
     expect(result).toEqual(response);
   });
 
+  test('Should forward the all page size', async () => {
+    await fetchCategoriesAction({ take: 'all' });
+
+    expect(mockFetchCategoriesCached).toHaveBeenCalledWith({
+      searchTerm: undefined,
+      page: undefined,
+      take: 'all',
+    });
+  });
+
   test('Should work without options', async () => {
     const result = await fetchCategoriesAction();
 
@@ -57,6 +68,7 @@ describe('Tests on fetchCategoriesAction', () => {
       message: 'Categories could not be fetched',
       categories: null,
       pagination: null,
+      total: null,
     });
 
     const result = await fetchCategoriesAction();

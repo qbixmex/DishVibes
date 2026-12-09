@@ -1,5 +1,5 @@
 import { CategoriesSelector } from '@/app/(public)/(home)/dishes-section/categories-selector';
-import { categories } from '@/shared/data/categories';
+import { categories } from '@/tests/fixtures/categories';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -20,7 +20,7 @@ if (!pizza) throw new Error('Category [Pizza] not found');
 
 describe('Test on <CategoriesSelector /> component', () => {
   const renderSelector = (category?: string) =>
-    render(<CategoriesSelector searchParams={{ category }} />);
+    render(<CategoriesSelector categories={categories} searchParams={{ category }} />);
 
   beforeEach(() => {
     mocks.push.mockClear();

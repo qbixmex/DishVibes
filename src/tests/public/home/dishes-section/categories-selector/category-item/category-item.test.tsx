@@ -1,17 +1,16 @@
-import { LayoutGrid, Pizza } from 'lucide-react';
 import { CategoryItem } from '@/app/(public)/(components)/categories-selector/category-item';
-import type { StaticCategory } from '@/shared/interfaces/category.interface';
+import type { PublicCategory } from '@/shared/interfaces/category.interface';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-type CategoryFixture = StaticCategory;
+type CategoryFixture = PublicCategory;
 
 const featuredCategory: CategoryFixture = {
   id: '1eb02c49',
   name: 'Featured',
   slug: 'featured',
   aliases: ['featured'],
-  icon: LayoutGrid,
+  icon: 'LayoutGrid',
 };
 
 const pizzaCategory: CategoryFixture = {
@@ -19,7 +18,7 @@ const pizzaCategory: CategoryFixture = {
   name: 'Pizza',
   slug: 'pizza',
   aliases: ['pizza'],
-  icon: Pizza,
+  icon: 'Pizza',
 };
 
 describe('Test on <CategoryItem /> component', () => {

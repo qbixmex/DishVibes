@@ -76,6 +76,24 @@ describe('Tests on the Prisma users repository', () => {
     expect(result.users).toEqual([dbUser]);
     expect(result.currentPage).toBe(1);
     expect(result.totalPages).toBe(2);
+    expect(result.total).toBe(16);
+  });
+
+  test('Should return every user without paginating when take is all', async () => {
+    mockPrisma.user.findMany.mockResolvedValue([dbUser]);
+
+    const result = await findUsers({ take: 'all' });
+
+    expect(mockPrisma.user.count).not.toHaveBeenCalled();
+    expect(mockPrisma.user.findMany).toHaveBeenCalledWith({
+      where: {},
+      select: selectedUser,
+      orderBy: { createdAt: 'desc' },
+    });
+    expect(result.users).toEqual([dbUser]);
+    expect(result.currentPage).toBe(1);
+    expect(result.totalPages).toBe(1);
+    expect(result.total).toBe(1);
   });
 
   test('Should clamp the requested page to the last page', async () => {

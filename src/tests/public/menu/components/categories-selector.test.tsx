@@ -1,5 +1,5 @@
 import { MenuCategoriesSelector } from '@/app/(public)/menu/(components)/categories-selector';
-import { categories } from '@/shared/data/categories';
+import { categories } from '@/tests/fixtures/categories';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -32,7 +32,7 @@ describe('Test on <MenuCategoriesSelector /> component', () => {
   });
 
   test('Should render all categories with no chip selected by default', () => {
-    render(<MenuCategoriesSelector searchParams={{}} />);
+    render(<MenuCategoriesSelector categories={categories} searchParams={{}} />);
 
     expect(screen.getAllByRole('group')).toHaveLength(categories.length);
     expect(screen.getByText('Featured')).not.toHaveClass('text-orange-500');
@@ -40,13 +40,13 @@ describe('Test on <MenuCategoriesSelector /> component', () => {
   });
 
   test('Should mark the category from the URL as selected', () => {
-    render(<MenuCategoriesSelector searchParams={{ category: pizza.id }} />);
+    render(<MenuCategoriesSelector categories={categories} searchParams={{ category: pizza.id }} />);
 
     expect(screen.getByText('Pizza')).toHaveClass('text-orange-500');
   });
 
   test('Should mark the category as selected when the URL uses its slug', () => {
-    render(<MenuCategoriesSelector searchParams={{ category: pizza.slug }} />);
+    render(<MenuCategoriesSelector categories={categories} searchParams={{ category: pizza.slug }} />);
 
     expect(screen.getByText('Pizza')).toHaveClass('text-orange-500');
   });
@@ -56,6 +56,7 @@ describe('Test on <MenuCategoriesSelector /> component', () => {
 
     render(
       <MenuCategoriesSelector
+        categories={categories}
         searchParams={{ category: pizza.id, page: '2', limit: '4' }}
       />,
     );
@@ -73,6 +74,7 @@ describe('Test on <MenuCategoriesSelector /> component', () => {
 
     render(
       <MenuCategoriesSelector
+        categories={categories}
         searchParams={{ category: pizza.id, page: '2', limit: '4' }}
       />,
     );
@@ -85,7 +87,7 @@ describe('Test on <MenuCategoriesSelector /> component', () => {
   test('Should select the featured category', async () => {
     const user = userEvent.setup();
 
-    render(<MenuCategoriesSelector searchParams={{}} />);
+    render(<MenuCategoriesSelector categories={categories} searchParams={{}} />);
 
     await user.click(screen.getByText('Featured'));
 
@@ -100,6 +102,7 @@ describe('Test on <MenuCategoriesSelector /> component', () => {
 
     render(
       <MenuCategoriesSelector
+        categories={categories}
         searchParams={{ search: 'cheese', category: pizza.id }}
       />,
     );
@@ -115,7 +118,7 @@ describe('Test on <MenuCategoriesSelector /> component', () => {
   test('Should remove the query when clearing the category without a limit', async () => {
     const user = userEvent.setup();
 
-    render(<MenuCategoriesSelector searchParams={{ category: pizza.id }} />);
+    render(<MenuCategoriesSelector categories={categories} searchParams={{ category: pizza.id }} />);
 
     await user.click(screen.getByText('Pizza'));
 

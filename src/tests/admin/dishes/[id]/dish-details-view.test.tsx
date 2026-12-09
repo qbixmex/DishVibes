@@ -10,6 +10,8 @@ vi.mock('next/navigation', () => ({
 
 vi.mock('@/app/admin/dishes/(actions)', () => ({
   fetchDishAction: mocks.fetchDishAction,
+  deleteUploadedDishImageAction: vi.fn(),
+  removeDishImageAction: vi.fn(),
 }));
 
 vi.mock('@/app/admin/categories/(actions)', () => ({
