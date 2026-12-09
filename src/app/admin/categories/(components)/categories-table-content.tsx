@@ -201,7 +201,7 @@ export const CategoriesTableContent: FC<Props> = ({
   const summary =
     total === 1
       ? 'Showing 1 of 1 category'
-      : `Showing ${start}-${end} of ${total} categories`;
+      : `Showing ${start}–${end} of ${total} categories`;
 
   return (
     <div className={styles.wrapper}>
