@@ -8,6 +8,7 @@ import { render, screen } from '@testing-library/react';
 type SearchParams = {
   query?: string;
   page?: string;
+  perPage?: string;
 };
 
 describe('Tests on UsersPage', () => {

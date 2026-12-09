@@ -12,11 +12,12 @@ type Props = Readonly<{
   searchParams: Promise<{
     query?: string;
     page?: string;
+    perPage?: string;
   }>;
 }>;
 
 export const UsersView: FC<Props> = async ({ searchParams }) => {
-  const { query = '', page = '1' } = await searchParams;
+  const { query = '', page = '1', perPage = '' } = await searchParams;
 
   return (
     <>
@@ -32,10 +33,14 @@ export const UsersView: FC<Props> = async ({ searchParams }) => {
           </CardHeader>
           <CardContent className={styles.content}>
             <Suspense
-              key={`${query}-${page}`}
+              key={`${query}-${page}-${perPage}`}
               fallback={<UsersTableSkeleton />}
             >
-              <UsersTable query={query} currentPage={page} />
+              <UsersTable
+                query={query}
+                currentPage={page}
+                perPage={perPage}
+              />
             </Suspense>
           </CardContent>
         </Card>

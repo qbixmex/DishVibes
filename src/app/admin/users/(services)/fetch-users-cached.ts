@@ -7,7 +7,7 @@ import type { User } from './fetch-users.api';
 export type CacheInput = Readonly<{
   searchTerm?: string;
   page?: number;
-  take?: number;
+  take?: number | 'all';
 }>;
 
 export type ResponseFetchAction = Promise<{
@@ -15,6 +15,7 @@ export type ResponseFetchAction = Promise<{
   message: string;
   users: User[] | null;
   pagination: Pagination | null;
+  total: number | null;
 }>;
 
 export const fetchUsersCached = async ({
