@@ -1,6 +1,6 @@
 import { dishes } from '@/shared/data/all-dishes';
-import { categories, firstCategoryId } from '@/shared/data/categories';
-import type { StaticCategory } from '@/shared/interfaces/category.interface';
+import { isFeaturedCategory } from '@/lib/categories';
+import type { PublicCategory } from '@/shared/interfaces/category.interface';
 import type { StaticDish } from '@/shared/interfaces/dish.interface';
 
 /**
@@ -24,7 +24,10 @@ export const normalizeSearchText = (value: string): string => {
     .replace(/\s+/g, ' ');
 };
 
-const categoryMatches = (category: StaticCategory, term: string): boolean => {
+const categoryMatches = (
+  category: PublicCategory,
+  term: string,
+): boolean => {
   const candidates = [category.name, category.slug, ...category.aliases];
 
   return candidates.some((candidate) => {
@@ -41,13 +44,16 @@ const categoryMatches = (category: StaticCategory, term: string): boolean => {
  * aliases ("hamburguers" resolves to Burgers). Returns `null` when the term
  * does not point at a single category.
  */
-export const resolveCategoryFromTerm = (term: string): StaticCategory | null => {
+export const resolveCategoryFromTerm = (
+  categories: readonly PublicCategory[],
+  term: string,
+): PublicCategory | null => {
   const normalizedTerm = normalizeSearchText(term);
 
   // One-letter terms are too fuzzy for category resolution.
   if (normalizedTerm.length < 2) return null;
 
-  let bestMatch: { category: StaticCategory; length: number } | null = null;
+  let bestMatch: { category: PublicCategory; length: number } | null = null;
 
   for (const category of categories) {
     if (!categoryMatches(category, normalizedTerm)) continue;
@@ -74,7 +80,7 @@ export const resolveCategoryFromTerm = (term: string): StaticCategory | null => 
 const scoreDish = (
   dish: StaticDish,
   term: string,
-  category: StaticCategory | null,
+  category: PublicCategory | null,
 ): number | null => {
   const name = normalizeSearchText(dish.name);
 
@@ -83,14 +89,14 @@ const scoreDish = (
   if (!category) return null;
 
   // "featured" is a pseudo-category: its dishes are the featured ones.
-  if (category.id === firstCategoryId) return dish.featured ? 2 : null;
+  if (isFeaturedCategory(category)) return dish.featured ? 2 : null;
 
   return dish.categoryId === category.id ? 2 : null;
 };
 
 const buildSeeAllHref = (
   term: string,
-  category: StaticCategory | null,
+  category: PublicCategory | null,
   total: number,
 ): string | null => {
   if (total === 0) return null;
@@ -101,7 +107,7 @@ const buildSeeAllHref = (
 
 export type DishSearchResults = Readonly<{
   term: string;
-  category: StaticCategory | null;
+  category: PublicCategory | null;
   dishes: StaticDish[];
   total: number;
   seeAllHref: string | null;
@@ -109,10 +115,13 @@ export type DishSearchResults = Readonly<{
 }>;
 
 /**
- * Searches the static dish catalog by dish name and category name.
- * An empty term returns the featured dishes shown under "Popular right now".
+ * Searches the static dish catalog by dish name and category name. An empty
+ * term returns the featured dishes shown under "Popular right now".
  */
-export const searchDishes = (term?: string | null): DishSearchResults => {
+export const searchDishes = (
+  categories: readonly PublicCategory[],
+  term?: string | null,
+): DishSearchResults => {
   const rawTerm = term?.trim() ?? '';
   const normalizedTerm = normalizeSearchText(rawTerm);
 
@@ -129,7 +138,7 @@ export const searchDishes = (term?: string | null): DishSearchResults => {
     };
   }
 
-  const category = resolveCategoryFromTerm(normalizedTerm);
+  const category = resolveCategoryFromTerm(categories, normalizedTerm);
 
   const matches = dishes
     .map((dish, index) => ({

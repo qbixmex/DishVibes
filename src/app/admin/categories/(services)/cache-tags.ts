@@ -1,3 +1,4 @@
-export const CATEGORIES_CACHE_TAG = 'admin-categories';
-
-export const categoryCacheTag = (id: string): string => `admin-category-${id}`;
+export {
+  CATEGORIES_CACHE_TAG,
+  categoryCacheTag,
+} from '@/shared/constants/cache-tags';

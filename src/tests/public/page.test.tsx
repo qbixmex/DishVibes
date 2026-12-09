@@ -1,5 +1,14 @@
 import { render, screen } from '@testing-library/react';
 import HomePage from '@/app/(public)/page';
+import { categories } from '@/tests/fixtures/categories';
+
+const mocks = vi.hoisted(() => ({
+  fetchPublicCategories: vi.fn(),
+}));
+
+vi.mock('@/app/(public)/(services)', () => ({
+  fetchPublicCategories: mocks.fetchPublicCategories,
+}));
 
 vi.mock('@/app/(public)/(home)/hero-section', () => ({
   HeroSection: () => <div data-testid="hero-section" />,
@@ -22,38 +31,44 @@ vi.mock('@/app/(public)/(home)/faq-section', () => ({
 }));
 
 describe('Test on <HomePage /> component', () => {
-  const renderComponent = () => {
-    render(<HomePage searchParams={Promise.resolve({})} />);
+  beforeEach(() => {
+    mocks.fetchPublicCategories.mockResolvedValue(categories);
+  });
+
+  const renderComponent = async () => {
+    const page = await HomePage({ searchParams: Promise.resolve({}) });
+
+    render(page);
   };
 
-  test('Should render correctly', () => {
-    renderComponent();
+  test('Should render correctly', async () => {
+    await renderComponent();
     const heading = screen.getByRole('heading', { level: 1 });
     expect(heading).toHaveTextContent(/dish vibes/i);
   });
 
-  test('Should contains <HeroSection /> component', () => {
-    renderComponent();
+  test('Should contains <HeroSection /> component', async () => {
+    await renderComponent();
     expect(screen.getByTestId('hero-section')).toBeVisible();
   });
 
-  test('Should contains <DishesSection />', () => {
-    renderComponent();
+  test('Should contains <DishesSection />', async () => {
+    await renderComponent();
     expect(screen.getByTestId('dishes-section')).toBeVisible();
   });
 
-  test('Should contains <FeaturesSection />', () => {
-    renderComponent();
+  test('Should contains <FeaturesSection />', async () => {
+    await renderComponent();
     expect(screen.getByTestId('features-section')).toBeVisible();
   });
 
-  test('Should contains <BookingSection />', () => {
-    renderComponent();
+  test('Should contains <BookingSection />', async () => {
+    await renderComponent();
     expect(screen.getByTestId('booking-section')).toBeVisible();
   });
 
-  test('Should contains <FAQSection />', () => {
-    renderComponent();
+  test('Should contains <FAQSection />', async () => {
+    await renderComponent();
     expect(screen.getByTestId('faq-section')).toBeVisible();
   });
 });

@@ -1,8 +1,8 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { SearchDish } from '@/app/(public)/(components)/search-dish';
+import { SearchDishClient } from '@/app/(public)/(components)/search-dish/search-dish-client';
 import { dishes } from '@/shared/data/all-dishes';
-import { categories } from '@/shared/data/categories';
+import { categories } from '@/tests/fixtures/categories';
 import { SEARCH_RESULT_LIMIT, searchDishes } from '@/lib/dish-search';
 
 const mocks = vi.hoisted(() => ({ push: vi.fn() }));
@@ -22,7 +22,7 @@ const categoryByName = (name: string) => {
 const renderComponent = () => {
   const user = userEvent.setup();
 
-  render(<SearchDish />);
+  render(<SearchDishClient categories={categories} />);
 
   return {
     user,
@@ -79,7 +79,10 @@ describe('Test on <SearchDish /> component', () => {
 
     await user.type(input, 'pizza');
 
-    const results = searchDishes('pizza').dishes.slice(0, SEARCH_RESULT_LIMIT);
+    const results = searchDishes(categories, 'pizza').dishes.slice(
+      0,
+      SEARCH_RESULT_LIMIT,
+    );
     const options = screen.getAllByRole('option');
 
     expect(options).toHaveLength(results.length);
@@ -99,7 +102,7 @@ describe('Test on <SearchDish /> component', () => {
 
     expect(options.length).toBeGreaterThan(0);
     expect(
-      searchDishes('hamburguer').dishes.every(
+      searchDishes(categories, 'hamburguer').dishes.every(
         (dish) => dish.categoryId === burgers.id,
       ),
     ).toBe(true);
@@ -142,7 +145,10 @@ describe('Test on <SearchDish /> component', () => {
 
     await user.type(input, 'pizza');
 
-    const results = searchDishes('pizza').dishes.slice(0, SEARCH_RESULT_LIMIT);
+    const results = searchDishes(categories, 'pizza').dishes.slice(
+      0,
+      SEARCH_RESULT_LIMIT,
+    );
     const options = screen.getAllByRole('option');
 
     expect(input).not.toHaveAttribute('aria-activedescendant');
@@ -171,7 +177,7 @@ describe('Test on <SearchDish /> component', () => {
     await user.type(input, 'pizza');
     await user.keyboard('{ArrowDown}{Enter}');
 
-    const [firstResult] = searchDishes('pizza').dishes;
+    const [firstResult] = searchDishes(categories, 'pizza').dishes;
 
     expect(mocks.push).toHaveBeenCalledWith(`/menu/${firstResult.slug}`);
     await waitFor(() =>

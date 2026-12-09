@@ -2,7 +2,7 @@ import type { Prisma } from '@/generated/prisma/client';
 import type { Category } from '@/shared/interfaces/category.interface';
 import { prisma } from '@/lib/prisma';
 
-export const CATEGORIES_PER_PAGE = 8;
+export const CATEGORIES_PER_PAGE = 12;
 
 const categorySelect = {
   id: true,
@@ -54,13 +54,14 @@ const normalizeIcon = (icon: string): string => icon.trim();
 export type CategoriesQuery = Readonly<{
   searchTerm?: string;
   page?: number;
-  take?: number;
+  take?: number | 'all';
 }>;
 
 export type CategoriesPageResult = Readonly<{
   categories: Category[];
   currentPage: number;
   totalPages: number;
+  total: number;
 }>;
 
 export const findCategories = async ({
@@ -81,22 +82,33 @@ export const findCategories = async ({
       }
     : {};
 
-  const total = await prisma.category.count({ where });
-  const totalPages = Math.max(1, Math.ceil(total / take));
-  const currentPage = Math.min(Math.max(page, 1), totalPages);
+  let total = 0;
+  let totalPages = 1;
+  let currentPage = 1;
+
+  if (take !== 'all') {
+    total = await prisma.category.count({ where });
+
+    totalPages = Math.max(1, Math.ceil(total / take));
+    currentPage = Math.min(Math.max(page, 1), totalPages);
+  }
 
   const categories = await prisma.category.findMany({
     where,
     select: categorySelect,
     orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
-    skip: (currentPage - 1) * take,
-    take,
+    ...(take === 'all' ? {} : { skip: (currentPage - 1) * take, take }),
   });
+
+  if (take === 'all') {
+    total = categories.length;
+  }
 
   return {
     categories: categories.map(toCategory),
     currentPage,
     totalPages,
+    total,
   };
 };
 
@@ -107,6 +119,71 @@ export const findCategoryById = async (id: string): Promise<Category | null> => 
   });
 
   return category ? toCategory(category) : null;
+};
+
+export type ReorderCategoriesInput = Readonly<{
+  orderedIds: string[];
+  offset?: number;
+}>;
+
+export type ReorderCategoriesResult = Readonly<{
+  ok: boolean;
+  reason?: 'mismatch';
+  changedIds: string[];
+}>;
+
+export const reorderCategories = async ({
+  orderedIds,
+  offset = 0,
+}: ReorderCategoriesInput): Promise<ReorderCategoriesResult> => {
+  const categories = await prisma.category.findMany({
+    select: { id: true, sortOrder: true },
+    orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+  });
+
+  const end = offset + orderedIds.length;
+
+  if (offset < 0 || end > categories.length) {
+    return { ok: false, reason: 'mismatch', changedIds: [] };
+  }
+
+  const pageSlice = categories.slice(offset, end);
+  const currentIds = new Set(pageSlice.map((category) => category.id));
+
+  if (
+    currentIds.size !== orderedIds.length ||
+    orderedIds.some((id) => !currentIds.has(id))
+  ) {
+    return { ok: false, reason: 'mismatch', changedIds: [] };
+  }
+
+  const nextIds = categories.map((category) => category.id);
+
+  nextIds.splice(offset, orderedIds.length, ...orderedIds);
+
+  const currentOrder = new Map(
+    categories.map((category) => [category.id, category.sortOrder]),
+  );
+
+  const updates = nextIds
+    .map((id, index) => ({ id, sortOrder: index + 1 }))
+    .filter(({ id, sortOrder }) => currentOrder.get(id) !== sortOrder);
+
+  if (updates.length > 0) {
+    await prisma.$transaction(
+      updates.map(({ id, sortOrder }) =>
+        prisma.category.update({
+          where: { id },
+          data: { sortOrder },
+        }),
+      ),
+    );
+  }
+
+  return {
+    ok: true,
+    changedIds: updates.map(({ id }) => id),
+  };
 };
 
 export const nameExists = async (

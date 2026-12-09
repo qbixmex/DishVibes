@@ -184,10 +184,22 @@ The admin categories CRUD (`/admin/categories`) is backed by Prisma:
   HTTP-like status codes.
 - Server actions invalidate the `admin-categories` and `admin-category-<id>`
   cache tags after every mutation.
+- The list can be reordered with drag and drop when no search is active. The
+  visible page is reordered in place; selecting `All` loads every category so
+  any row can move across pages. The new order is persisted contiguously (1..N)
+  in a transaction and stale payloads are rejected. A search term disables the
+  handles until it is cleared.
+- The page size lives in the `perPage` URL param: `12/24/50/100/All` (12 by
+  default). The footer shows `Showing 1–12 of 24 categories`, the pagination in
+  the middle and the page-size selector on the right.
 - The icon catalog lives in `src/shared/constants/category-icons.ts`: around 54
   food, drink and appliance icons grouped by topic and rendered through a
-  searchable picker. The public pages still read the static list from
-  `src/shared/data/categories.ts`.
+  searchable picker.
+- The public pages read the same rows through
+  `src/app/(public)/(services)/fetch-public-categories.ts`, cached with
+  `'use cache'` under the `admin-categories` tag so the admin mutations refresh
+  them. The `Featured` row (`slug: "featured"`) is still the pseudo-category
+  whose dishes are the featured ones.
 
 ## Admin dishes
 

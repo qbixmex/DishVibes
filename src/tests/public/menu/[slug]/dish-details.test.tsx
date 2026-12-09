@@ -1,5 +1,4 @@
 import { DishDetails } from '@/app/(public)/menu/[slug]/dish-details';
-import { categories } from '@/shared/data/categories';
 import type { StaticDish } from '@/shared/interfaces/dish.interface';
 import { isInaccessible, render, screen } from '@testing-library/react';
 
@@ -9,9 +8,7 @@ vi.mock('@/app/(public)/menu/[slug]/dish-order-form', () => ({
   ),
 }));
 
-const pizzasCategoryId = categories.find(
-  (category) => category.name === 'Pizza',
-)?.id as string;
+const pizzasCategoryId = '4fbe4d4d';
 
 const createDish = (overrides: Partial<StaticDish> = {}): StaticDish => ({
   id: 'd2f9d32f-fa53-4848-a8dc-675fce14641a',
@@ -27,7 +24,7 @@ const createDish = (overrides: Partial<StaticDish> = {}): StaticDish => ({
 
 describe('Tests on <DishDetails /> component', () => {
   test('Should render the dish name, description and formatted price', () => {
-    render(<DishDetails dish={createDish()} />);
+    render(<DishDetails dish={createDish()} categoryName="Pizza" />);
 
     expect(
       screen.getByRole('heading', { level: 1, name: 'Pepperoni Pizza' }),
@@ -39,7 +36,7 @@ describe('Tests on <DishDetails /> component', () => {
   });
 
   test('Should render the dish image with a descriptive alt text', () => {
-    render(<DishDetails dish={createDish()} />);
+    render(<DishDetails dish={createDish()} categoryName="Pizza" />);
 
     const image = screen.getByAltText('Pepperoni Pizza meal');
 
@@ -48,7 +45,12 @@ describe('Tests on <DishDetails /> component', () => {
   });
 
   test('Should render a placeholder when the dish has no image', () => {
-    render(<DishDetails dish={createDish({ imageUrl: '' })} />);
+    render(
+      <DishDetails
+        dish={createDish({ imageUrl: '' })}
+        categoryName="Pizza"
+      />,
+    );
 
     const placeholder = screen.getByTestId('image-placeholder');
     const icons = placeholder.getElementsByTagName('svg');
@@ -63,19 +65,24 @@ describe('Tests on <DishDetails /> component', () => {
   });
 
   test('Should render the category of the dish', () => {
-    render(<DishDetails dish={createDish()} />);
+    render(<DishDetails dish={createDish()} categoryName="Pizza" />);
 
     expect(screen.getByText('Pizza')).toBeVisible();
   });
 
   test('Should not render a category when it is unknown', () => {
-    render(<DishDetails dish={createDish({ categoryId: 'unknown-id' })} />);
+    render(
+      <DishDetails
+        dish={createDish({ categoryId: 'unknown-id' })}
+        categoryName={null}
+      />,
+    );
 
     expect(screen.queryByText('Pizza')).not.toBeInTheDocument();
   });
 
   test('Should link back to the menu', () => {
-    render(<DishDetails dish={createDish()} />);
+    render(<DishDetails dish={createDish()} categoryName="Pizza" />);
 
     const backLink = screen.getByRole('link', { name: /back to menu/i });
 
@@ -83,7 +90,7 @@ describe('Tests on <DishDetails /> component', () => {
   });
 
   test('Should render the order form for the dish', () => {
-    render(<DishDetails dish={createDish()} />);
+    render(<DishDetails dish={createDish()} categoryName="Pizza" />);
 
     expect(screen.getByTestId('dish-order-form')).toHaveTextContent('12.95');
   });

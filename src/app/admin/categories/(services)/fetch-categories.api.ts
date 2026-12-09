@@ -7,7 +7,7 @@ export type { Category };
 type Options = Readonly<{
   searchTerm?: string;
   page?: number;
-  take?: number;
+  take?: number | 'all';
 }>;
 
 export type FetchCategoriesApiResult = Promise<{
@@ -15,22 +15,29 @@ export type FetchCategoriesApiResult = Promise<{
   message: string;
   categories: Category[] | null;
   pagination: Pagination | null;
+  total: number | null;
 }>;
 
 const isPositiveInteger = (value: number | undefined): boolean =>
   value === undefined || (Number.isInteger(value) && value > 0);
+
+const isValidTake = (value: number | 'all' | undefined): boolean =>
+  value === undefined ||
+  value === 'all' ||
+  (Number.isInteger(value) && value > 0);
 
 export const fetchCategoriesApi = async (
   options?: Options,
 ): FetchCategoriesApiResult => {
   const { searchTerm, page, take } = options ?? {};
 
-  if (!isPositiveInteger(page) || !isPositiveInteger(take)) {
+  if (!isPositiveInteger(page) || !isValidTake(take)) {
     return {
       ok: false,
       message: 'Page and take must be positive integers',
       categories: null,
       pagination: null,
+      total: null,
     };
   }
 
@@ -49,6 +56,7 @@ export const fetchCategoriesApi = async (
         currentPage: result.currentPage,
         totalPages: result.totalPages,
       },
+      total: result.total,
     };
   } catch {
     return {
@@ -56,6 +64,7 @@ export const fetchCategoriesApi = async (
       message: 'Categories could not be fetched',
       categories: null,
       pagination: null,
+      total: null,
     };
   }
 };

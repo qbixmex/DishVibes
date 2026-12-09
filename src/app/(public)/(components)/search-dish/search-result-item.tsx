@@ -4,13 +4,13 @@ import type { FC } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { UtensilsCrossed } from 'lucide-react';
-import { getCategoryName } from '@/shared/data/categories';
 import { formatCurrency } from '@/lib/utils';
 import type { StaticDish } from '@/shared/interfaces/dish.interface';
 import styles from './styles.module.css';
 
 type Props = Readonly<{
   dish: StaticDish;
+  categoryName: string;
   index: number;
   isActive: boolean;
   onActivate: () => void;
@@ -19,13 +19,12 @@ type Props = Readonly<{
 
 export const SearchResultItem: FC<Props> = ({
   dish,
+  categoryName,
   index,
   isActive,
   onActivate,
   onSelect,
 }) => {
-  const categoryName = getCategoryName(dish.categoryId);
-
   return (
     <li
       role="presentation"
