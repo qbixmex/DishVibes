@@ -1,23 +1,21 @@
-'use server';
-
-import { dishes } from '@/shared/data/all-dishes';
-import type { StaticDish } from '@/shared/interfaces/dish.interface';
+import {
+  fetchPublicDishBySlug,
+  fetchPublicDishSlugs,
+} from '../../../(services)';
+import type { PublicDish } from '@/shared/interfaces/dish.interface';
 
 export type GetDishBySlugResult = {
   success: boolean;
-  dish: StaticDish | null;
+  dish: PublicDish | null;
   error: null | string;
 }
 
-/**
- * Simulates `SELECT slug FROM dishes` until a real database is wired up.
- */
 export const getDishSlugs = async (): Promise<string[]> => {
-  return dishes.map((dish) => dish.slug);
+  return fetchPublicDishSlugs();
 };
 
 export const getDishBySlug = async (slug: string): Promise<GetDishBySlugResult> => {
-  const dish = dishes.find((dish) => dish.slug === slug);
+  const dish = await fetchPublicDishBySlug(slug);
 
   if (!dish) {
     return {

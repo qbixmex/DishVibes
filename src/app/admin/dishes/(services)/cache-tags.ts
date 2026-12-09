@@ -1,3 +1,4 @@
-export const DISHES_CACHE_TAG = 'admin-dishes';
-
-export const dishCacheTag = (id: string): string => `admin-dish-${id}`;
+export {
+  DISHES_CACHE_TAG,
+  dishCacheTag,
+} from '@/shared/constants/cache-tags';

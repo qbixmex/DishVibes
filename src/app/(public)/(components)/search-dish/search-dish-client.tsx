@@ -4,16 +4,18 @@ import type { FC } from 'react';
 import { Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { PublicCategory } from '@/shared/interfaces/category.interface';
+import type { PublicDish } from '@/shared/interfaces/dish.interface';
 import { SearchPanel } from './search-panel';
 import { useSearchDish } from './use-search-dish';
 import styles from './styles.module.css';
 
 type Props = Readonly<{
   categories: readonly PublicCategory[];
+  dishes: readonly PublicDish[];
 }>;
 
-export const SearchDishClient: FC<Props> = ({ categories }) => {
-  const search = useSearchDish(categories);
+export const SearchDishClient: FC<Props> = ({ categories, dishes }) => {
+  const search = useSearchDish(categories, dishes);
 
   return (
     <>

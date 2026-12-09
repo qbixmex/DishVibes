@@ -5,11 +5,11 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { UtensilsCrossed } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
-import type { StaticDish } from '@/shared/interfaces/dish.interface';
+import type { PublicDish } from '@/shared/interfaces/dish.interface';
 import styles from './styles.module.css';
 
 type Props = Readonly<{
-  dish: StaticDish;
+  dish: PublicDish;
   categoryName: string;
   index: number;
   isActive: boolean;

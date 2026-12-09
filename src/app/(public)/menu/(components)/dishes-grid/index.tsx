@@ -1,9 +1,9 @@
 import type { FC } from 'react';
-import type { StaticDish } from '@/shared/interfaces/dish.interface';
+import type { PublicDish } from '@/shared/interfaces/dish.interface';
 import { DishItem } from '@/app/(public)/(components)/dish-item';
 import styles from './styles.module.css';
 
-type Props = Readonly<{ dishes: StaticDish[]; }>;
+type Props = Readonly<{ dishes: PublicDish[]; }>;
 
 export const DishesGrid: FC<Props> = ({ dishes }) => {
   return (

@@ -1,16 +1,14 @@
+const { mockFindPublicDishesByIds } = vi.hoisted(() => ({
+  mockFindPublicDishesByIds: vi.fn(),
+}));
+
+vi.mock('@/app/(public)/(services)/dishes.repository', () => ({
+  findPublicDishesByIds: mockFindPublicDishesByIds,
+}));
+
 import { submitOrderAction } from '@/app/(public)/checkout/(actions)/submit-order.action';
 import type { CheckoutValues } from '@/app/(public)/checkout/(components)/checkout-schema';
 import { dishes } from '@/shared/data/all-dishes';
-import type * as Utils from '@/lib/utils';
-
-vi.mock('@/lib/utils', async (importOriginal) => {
-  const actual = await importOriginal<typeof Utils>();
-
-  return {
-    ...actual,
-    sleep: vi.fn(),
-  };
-});
 
 const dish = dishes[0];
 
@@ -37,6 +35,15 @@ const createInput = (overrides: Partial<Parameters<typeof submitOrderAction>[0]>
 });
 
 describe('Tests on the submitOrderAction() server action', () => {
+  beforeEach(() => {
+    mockFindPublicDishesByIds.mockImplementation(
+      async (ids: string[]) =>
+        dishes
+          .filter((item) => ids.includes(item.id))
+          .map((item) => ({ id: item.id, price: item.price })),
+    );
+  });
+
   test('Should submit a valid order and return an order number', async () => {
     const result = await submitOrderAction(createInput());
 
@@ -44,9 +51,14 @@ describe('Tests on the submitOrderAction() server action', () => {
     expect(result.error).toBeNull();
     expect(result.orderNumber).toMatch(/^DV-/);
     expect(result.totals?.subtotal).toBeCloseTo(dish.price * 2, 2);
+    expect(mockFindPublicDishesByIds).toHaveBeenCalledWith([dish.id]);
   });
 
-  test('Should re-price the order from the menu data', async () => {
+  test('Should re-price the order from the database', async () => {
+    mockFindPublicDishesByIds.mockResolvedValue([
+      { id: dish.id, price: 99 },
+    ]);
+
     const result = await submitOrderAction(
       createInput({
         lines: [
@@ -59,7 +71,7 @@ describe('Tests on the submitOrderAction() server action', () => {
       }),
     );
 
-    expect(result.totals?.subtotal).toBeCloseTo(dish.price, 2);
+    expect(result.totals?.subtotal).toBeCloseTo(99, 2);
   });
 
   test('Should apply a valid promo code', async () => {
