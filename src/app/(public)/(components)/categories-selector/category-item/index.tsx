@@ -1,17 +1,16 @@
 import type { FC } from "react";
 import { cn } from "cn";
-import type { StaticCategory } from "@/shared/interfaces/category.interface";
+import type { PublicCategory } from "@/shared/interfaces/category.interface";
+import { CategoryIcon } from "@/shared/components/category-icon";
 import styles from './styles.module.css';
 
 type Props = Readonly<{
-  category: StaticCategory;
+  category: PublicCategory;
   isSelected: boolean;
   onSelect: (categoryId: string) => void;
 }>;
 
 export const CategoryItem: FC<Props> = ({ category, isSelected, onSelect }) => {
-  const { icon: Icon } = category;
-
   return (
     <div
       className={cn(styles.category, 'group')}
@@ -26,7 +25,7 @@ export const CategoryItem: FC<Props> = ({ category, isSelected, onSelect }) => {
           )
         }
       >
-        <Icon aria-hidden="true" />
+        <CategoryIcon name={category.icon} />
       </div>
       <p
         className={

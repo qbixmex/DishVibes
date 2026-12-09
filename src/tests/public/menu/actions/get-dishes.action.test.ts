@@ -1,7 +1,15 @@
+const { mockFetchPublicCategories } = vi.hoisted(() => ({
+  mockFetchPublicCategories: vi.fn(),
+}));
+
+vi.mock('@/app/(public)/(services)', () => ({
+  fetchPublicCategories: mockFetchPublicCategories,
+}));
+
 import { getDishesAction } from '@/app/(public)/menu/(actions)/get-dishes.action';
 import { searchDishes } from '@/lib/dish-search';
 import { dishes } from '@/shared/data/all-dishes';
-import { categories, firstCategoryId } from '@/shared/data/categories';
+import { categories, firstCategoryId } from '@/tests/fixtures/categories';
 
 const categoryId = dishes[0].categoryId;
 const pizzaCategory = categories.find((category) => category.name === 'Pizza');
@@ -13,6 +21,10 @@ const orderedCategoryDishes = [
 const featuredDishes = dishes.filter((dish) => dish.featured);
 
 describe('Test on getDishesAction() action', () => {
+  beforeEach(() => {
+    mockFetchPublicCategories.mockResolvedValue(categories);
+  });
+
   test('Should paginate all dishes and report the correct total pages', async () => {
     const result = await getDishesAction({ page: 1, take: 4 });
 
@@ -168,13 +180,15 @@ describe('Test on getDishesAction() action', () => {
       take: 4,
     });
 
-    expect(result.dishes).toEqual(searchDishes('chicken').dishes.slice(0, 4));
+    expect(result.dishes).toEqual(
+      searchDishes(categories, 'chicken').dishes.slice(0, 4),
+    );
   });
 
   test('Should combine the search term with the category filter', async () => {
     if (!pizzaCategory) throw new Error('Pizza category not found');
 
-    const expected = searchDishes('cheese').dishes.filter(
+    const expected = searchDishes(categories, 'cheese').dishes.filter(
       (dish) => dish.categoryId === pizzaCategory.id,
     );
     const result = await getDishesAction({

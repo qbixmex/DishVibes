@@ -1,7 +1,8 @@
 'use server';
 
+import { fetchPublicCategories } from "../../(services)";
 import { dishes } from "@/shared/data/all-dishes";
-import { firstCategoryId, resolveCategory } from "@/shared/data/categories";
+import { isFeaturedCategory, resolveCategory } from "@/lib/categories";
 import type { StaticDish } from "@/shared/interfaces/dish.interface";
 import { searchDishes } from "@/lib/dish-search";
 import { sleep } from '../../../../lib/utils';
@@ -65,7 +66,8 @@ export const getDishesAction = async ({
   const requestedPage = toPositiveInteger(page, 1);
   const pageSize = toPositiveInteger(take, 4);
   const searchTerm = search?.trim() ?? '';
-  const resolvedCategory = resolveCategory(category);
+  const categories = await fetchPublicCategories();
+  const resolvedCategory = resolveCategory(categories, category);
 
   if (category && !resolvedCategory) {
     return {
@@ -78,13 +80,13 @@ export const getDishesAction = async ({
 
   const belongsToCategory = (dish: StaticDish): boolean => {
     if (!resolvedCategory) return true;
-    if (resolvedCategory.id === firstCategoryId) return dish.featured;
+    if (isFeaturedCategory(resolvedCategory)) return dish.featured;
 
     return dish.categoryId === resolvedCategory.id;
   };
 
   const filteredDishes = searchTerm
-    ? searchDishes(searchTerm).dishes.filter(belongsToCategory)
+    ? searchDishes(categories, searchTerm).dishes.filter(belongsToCategory)
     : dishes.filter(belongsToCategory);
 
   if (filteredDishes.length === 0) {

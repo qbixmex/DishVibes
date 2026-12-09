@@ -5,26 +5,28 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   CategoriesSelector as SharedCategoriesSelector,
 } from '@/app/(public)/(components)/categories-selector';
-import { firstCategoryId } from '@/shared/data/categories';
+import { findFeaturedCategory, resolveCategory } from '@/lib/categories';
+import type { PublicCategory } from '@/shared/interfaces/category.interface';
 
 type Props = Readonly<{
+  categories: readonly PublicCategory[];
   searchParams: { category?: string };
 }>;
 
-export const CategoriesSelector: FC<Props> = ({ searchParams }) => {
+export const CategoriesSelector: FC<Props> = ({ categories, searchParams }) => {
   const router = useRouter();
   const pathname = usePathname();
-  const currentCategory = searchParams.category ?? null;
-  const selectedCategoryId = currentCategory ?? firstCategoryId;
+  const featuredCategory = findFeaturedCategory(categories);
+  const currentCategory = resolveCategory(categories, searchParams.category);
+  const selectedCategoryId = currentCategory?.id ?? featuredCategory?.id ?? null;
 
   const handleSelect = (categoryId: string) => {
-    const isFeatured = categoryId === firstCategoryId;
     const nextCategory =
-      isFeatured || categoryId === selectedCategoryId
+      categoryId === featuredCategory?.id || categoryId === selectedCategoryId
         ? null
         : categoryId;
 
-    if (nextCategory === currentCategory) return;
+    if (nextCategory === (currentCategory?.id ?? null)) return;
 
     const params = new URLSearchParams();
 
@@ -37,6 +39,7 @@ export const CategoriesSelector: FC<Props> = ({ searchParams }) => {
 
   return (
     <SharedCategoriesSelector
+      categories={categories}
       selectedCategoryId={selectedCategoryId}
       onSelect={handleSelect}
     />

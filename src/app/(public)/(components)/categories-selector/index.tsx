@@ -2,16 +2,21 @@
 
 import type { FC } from 'react';
 import useEmblaCarousel from 'embla-carousel-react';
+import type { PublicCategory } from '@/shared/interfaces/category.interface';
 import { CategoryItem } from './category-item';
-import { categories } from '@/shared/data/categories';
 import styles from './styles.module.css';
 
 type Props = Readonly<{
+  categories: readonly PublicCategory[];
   selectedCategoryId: string | null;
   onSelect: (categoryId: string) => void;
 }>;
 
-export const CategoriesSelector: FC<Props> = ({ selectedCategoryId, onSelect }) => {
+export const CategoriesSelector: FC<Props> = ({
+  categories,
+  selectedCategoryId,
+  onSelect,
+}) => {
   const [emblaRef] = useEmblaCarousel({
     align: 'start',
     containScroll: 'trimSnaps',

@@ -186,8 +186,12 @@ The admin categories CRUD (`/admin/categories`) is backed by Prisma:
   cache tags after every mutation.
 - The icon catalog lives in `src/shared/constants/category-icons.ts`: around 54
   food, drink and appliance icons grouped by topic and rendered through a
-  searchable picker. The public pages still read the static list from
-  `src/shared/data/categories.ts`.
+  searchable picker.
+- The public pages read the same rows through
+  `src/app/(public)/(services)/fetch-public-categories.ts`, cached with
+  `'use cache'` under the `admin-categories` tag so the admin mutations refresh
+  them. The `Featured` row (`slug: "featured"`) is still the pseudo-category
+  whose dishes are the featured ones.
 
 ## Admin dishes
 
