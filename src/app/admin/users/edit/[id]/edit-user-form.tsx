@@ -21,7 +21,11 @@ export const EditUserForm: FC<Props> = ({ user }) => {
         onSubmit={form.handleSubmit(onSubmit)}
         noValidate
       >
-        <FormFields edit />
+        <FormFields
+          edit
+          persistedUserId={user.id}
+          originalImageUrl={user.imageUrl ?? ''}
+        />
 
         <div className={styles.actions}>
           <Button

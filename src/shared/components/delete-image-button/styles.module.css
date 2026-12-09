@@ -1,0 +1,20 @@
+@reference "#globals";
+
+.trigger {
+  position: absolute;
+  top: --spacing(2);
+  right: --spacing(2);
+  z-index: 10;
+}
+
+.spinner {
+  width: --spacing(4);
+  height: --spacing(4);
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
