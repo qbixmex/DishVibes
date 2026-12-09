@@ -17,6 +17,7 @@ const response = {
     currentPage: 1,
     totalPages: 2,
   },
+  total: 16,
 };
 
 describe('Tests on fetchUsersAction', () => {
@@ -51,12 +52,23 @@ describe('Tests on fetchUsersAction', () => {
     expect(result).toEqual(response);
   });
 
+  test('Should forward the all take option', async () => {
+    await fetchUsersAction({ take: 'all' });
+
+    expect(mockFetchUsersCached).toHaveBeenCalledWith({
+      searchTerm: undefined,
+      page: undefined,
+      take: 'all',
+    });
+  });
+
   test('Should forward a failure result from the service', async () => {
     mockFetchUsersCached.mockResolvedValue({
       ok: false,
       message: 'Users could not be fetched',
       users: null,
       pagination: null,
+      total: null,
     });
 
     const result = await fetchUsersAction();
@@ -64,5 +76,6 @@ describe('Tests on fetchUsersAction', () => {
     expect(result.ok).toBe(false);
     expect(result.users).toBeNull();
     expect(result.pagination).toBeNull();
+    expect(result.total).toBeNull();
   });
 });

@@ -30,13 +30,14 @@ const normalizeEmail = (email: string): string => email.trim().toLowerCase();
 export type UsersQuery = Readonly<{
   searchTerm?: string;
   page?: number;
-  take?: number;
+  take?: number | 'all';
 }>;
 
 export type UsersPageResult = Readonly<{
   users: User[];
   currentPage: number;
   totalPages: number;
+  total: number;
 }>;
 
 export const findUsers = async ({
@@ -56,22 +57,32 @@ export const findUsers = async ({
       }
     : {};
 
-  const total = await prisma.user.count({ where });
-  const totalPages = Math.max(1, Math.ceil(total / take));
-  const currentPage = Math.min(Math.max(page, 1), totalPages);
+  let total = 0;
+  let totalPages = 1;
+  let currentPage = 1;
+
+  if (take !== 'all') {
+    total = await prisma.user.count({ where });
+    totalPages = Math.max(1, Math.ceil(total / take));
+    currentPage = Math.min(Math.max(page, 1), totalPages);
+  }
 
   const users = await prisma.user.findMany({
     where,
     select: userSelect,
     orderBy: { createdAt: 'desc' },
-    skip: (currentPage - 1) * take,
-    take,
+    ...(take === 'all' ? {} : { skip: (currentPage - 1) * take, take }),
   });
+
+  if (take === 'all') {
+    total = users.length;
+  }
 
   return {
     users: users.map(toUser),
     currentPage,
     totalPages,
+    total,
   };
 };
 

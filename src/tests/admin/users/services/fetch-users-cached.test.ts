@@ -26,6 +26,7 @@ const apiResult = {
     currentPage: 1,
     totalPages: 2,
   },
+  total: 16,
 };
 
 describe('Tests on fetchUsersCached', () => {
@@ -53,6 +54,7 @@ describe('Tests on fetchUsersCached', () => {
       message: 'Users could not be fetched',
       users: null,
       pagination: null,
+      total: null,
     });
 
     const result = await fetchUsersCached({});
@@ -61,5 +63,6 @@ describe('Tests on fetchUsersCached', () => {
     expect(result.message).toBe('Users could not be fetched');
     expect(result.users).toBeNull();
     expect(result.pagination).toBeNull();
+    expect(result.total).toBeNull();
   });
 });

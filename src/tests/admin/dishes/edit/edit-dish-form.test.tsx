@@ -19,6 +19,8 @@ vi.mock('sonner', () => ({
 vi.mock('@/app/admin/dishes/(actions)', () => ({
   updateDishAction: mocks.updateDishAction,
   uploadDishImageAction: mocks.uploadDishImageAction,
+  deleteUploadedDishImageAction: vi.fn(),
+  removeDishImageAction: vi.fn(),
   fetchNextDishSortOrderAction: vi.fn(),
 }));
 

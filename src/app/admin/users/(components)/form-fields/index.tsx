@@ -4,15 +4,23 @@ import type { FC } from 'react';
 import { NameField } from './name-field';
 import { UserNameField } from './user-name-field';
 import { EmailField } from './email-field';
-import { ImageUrlField } from './image-url-field';
+import { ImageField } from './image-field';
 import { UserPasswordsFields } from './user-passwords-fields';
 import { RolesField } from './roles-field';
 import { ActiveSwitchField } from './active-switch-field';
 import styles from './styles.module.css';
 
-type Props = Readonly<{ edit?: boolean }>;
+type Props = Readonly<{
+  edit?: boolean;
+  persistedUserId?: string;
+  originalImageUrl?: string;
+}>;
 
-export const FormFields: FC<Props> = ({ edit = false }) => {
+export const FormFields: FC<Props> = ({
+  edit = false,
+  persistedUserId,
+  originalImageUrl,
+}) => {
   return (
     <>
       <div className={styles.row}>
@@ -29,7 +37,10 @@ export const FormFields: FC<Props> = ({ edit = false }) => {
           <EmailField />
         </div>
         <div className={styles.column}>
-          <ImageUrlField />
+          <ImageField
+            persistedUserId={persistedUserId}
+            originalImageUrl={originalImageUrl}
+          />
         </div>
       </div>
 

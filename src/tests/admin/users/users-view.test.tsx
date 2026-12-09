@@ -15,12 +15,12 @@ vi.mock('@/app/admin/users/(components)/create-user', () => ({
 }));
 
 vi.mock('@/app/admin/users/(components)/users-table', () => ({
-  UsersTable: () => {
+  UsersTable: ({ perPage }: { perPage: string }) => {
     if (shouldSuspend.value) {
       use(new Promise(() => {}));
     }
 
-    return <div data-testid="users-table" />;
+    return <div data-testid="users-table" data-per-page={perPage} />;
   },
 }));
 
@@ -30,13 +30,16 @@ import { render, screen } from '@testing-library/react';
 type SearchParams = {
   query?: string;
   page?: string;
+  perPage?: string;
 };
 
-const renderComponent = async () => {
+const renderComponent = async (params?: SearchParams) => {
   const ServerComponent = await UsersView({
     searchParams: Promise.resolve<SearchParams>({
       query: undefined,
       page: undefined,
+      perPage: undefined,
+      ...params,
     }),
   });
 
@@ -57,6 +60,17 @@ describe('Tests on UsersView', () => {
     expect(screen.getByTestId('search')).toBeInTheDocument();
     expect(screen.getByTestId('create-user')).toBeInTheDocument();
     expect(screen.getByTestId('users-table')).toBeInTheDocument();
+  });
+
+  test('Should forward the per-page value to the table', async () => {
+    const ServerComponent = await renderComponent({ perPage: '24' });
+
+    render(ServerComponent);
+
+    expect(screen.getByTestId('users-table')).toHaveAttribute(
+      'data-per-page',
+      '24',
+    );
   });
 
   test('Should render the skeleton while the table is loading', async () => {
