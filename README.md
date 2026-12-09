@@ -71,6 +71,12 @@ cp .env.example .env
 `DATABASE_URL` is used by Prisma. Both must point to the same database and
 credentials.
 
+The admin dish form uploads images to Cloudinary. Set `CLOUDINARY_URL` in `.env` using
+the format `cloudinary://API_KEY:API_SECRET@CLOUD_NAME`, or set
+`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` individually.
+The separate variables take precedence over `CLOUDINARY_URL`. Without complete
+credentials the upload action reports that image uploads are not configured.
+
 Then install the dependencies with `bun install`.
 
 ## Docker
@@ -144,8 +150,11 @@ bun run db:seed
 ```
 
 The seed is idempotent (it upserts by email), so it can be run multiple times.
-It creates the 16 demo users (`usr_0001` to `usr_0016`) and every one of them
+It creates 16 demo users (`usr_0001` to `usr_0016`) and every one of them
 uses `Password123!` as the password. Passwords are stored hashed with scrypt.
+It also seeds the 9 initial categories (upserted by `slug`), including their
+aliases, icon and a 1-based `sortOrder` (1 to 9), and the 64 demo dishes
+(upserted by `slug`) with their existing ids, images, prices and categories.
 
 ## Admin users
 
@@ -159,3 +168,55 @@ The admin users CRUD (`/admin/users`) is backed by Prisma:
 
 `users.db.ts` is kept as an in-memory helper for reference, but no service
 imports it anymore.
+
+## Admin categories
+
+The admin categories CRUD (`/admin/categories`) is backed by Prisma:
+
+- `prisma/schema.prisma` defines `Category` with `name` and `slug` unique,
+  `aliases` as a Postgres text array, a persisted Lucide `icon` name and a
+  1-based `sortOrder`.
+- `src/app/admin/categories/(services)/categories.repository.ts` holds the
+  queries, normalizes `name`, `slug`, `aliases` and `icon`, and assigns the
+  next `sortOrder` when the form leaves it empty.
+- `src/app/admin/categories/(services)/*.api.ts` validate uniqueness of name,
+  slug and global aliases, and map Prisma errors (`P2002`, `P2025`) to
+  HTTP-like status codes.
+- Server actions invalidate the `admin-categories` and `admin-category-<id>`
+  cache tags after every mutation.
+- The icon catalog lives in `src/shared/constants/category-icons.ts`: around 54
+  food, drink and appliance icons grouped by topic and rendered through a
+  searchable picker. The public pages still read the static list from
+  `src/shared/data/categories.ts`.
+
+## Admin dishes
+
+The admin dishes CRUD (`/admin/dishes`) is backed by Prisma:
+
+- `prisma/schema.prisma` defines `Dish` with unique `name`/`slug`, a `Decimal(10,2)`
+  price, `featured`, `isActive`, `aliases`, a 1-based `sortOrder` scoped to its
+  category and a required `categoryId` that restricts deleting categories that
+  still have dishes.
+- `src/app/admin/dishes/(services)/dishes.repository.ts` holds the queries,
+  normalizes `name`, `slug` and `aliases`, maps the price to a number and
+  assigns the next free `sortOrder` inside the selected category. The list is
+  grouped by category and supports search, category and featured filters with
+  pagination.
+- `src/app/admin/dishes/(services)/*.api.ts` validate uniqueness of name and
+  slug, reject duplicated sort orders inside a category and map Prisma errors
+  (`P2002`, `P2003`, `P2025`) to HTTP-like status codes.
+- The list can be reordered with drag-and-drop when a category is selected and
+  no search or featured filter is active. That view loads the whole category
+  (without pagination); the new order is persisted contiguously (1..N) in a
+  transaction and the API rejects stale payloads.
+- The page size lives in the `perPage` URL param: `8/12/24/50/100/All` for all
+  dishes and `8/12/24/All` for a selected category. `All` loads every matching
+  dish without pagination. The table footer shows `Showing 1–8 of 24 dishes`,
+  the pagination in the middle and the page-size selector on the right.
+- `src/app/admin/dishes/(actions)/upload-dish-image.action.ts` validates the
+  file (JPEG, PNG, WebP or AVIF, up to 5 MB) and uploads it to Cloudinary under
+  `dish-vibes/dishes`.
+- Server actions invalidate the `admin-dishes` and `admin-dish-<id>` cache tags
+  after every mutation.
+- The shared dish type is split into the Prisma `Dish` and the public
+  `StaticDish`; the public pages still read `src/shared/data/*`.

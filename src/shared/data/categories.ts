@@ -10,11 +10,11 @@ import {
   UtensilsCrossed,
 } from 'lucide-react';
 import type { LucideIcon } from "lucide-react";
-import type { Category } from '../interfaces/category.interface';
+import type { StaticCategory } from '../interfaces/category.interface';
 
 export const firstCategoryId = '1eb02c49';
 
-interface CategoryGroup extends Category {
+interface CategoryGroup extends StaticCategory {
   icon: LucideIcon;
 }
 

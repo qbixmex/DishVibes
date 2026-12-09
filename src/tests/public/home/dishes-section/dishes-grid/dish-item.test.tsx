@@ -1,5 +1,5 @@
 import { DishesGrid } from '@/app/(public)/(home)/dishes-section/dishes-grid';
-import type { Dish } from '@/shared/interfaces/dish.interface';
+import type { StaticDish } from '@/shared/interfaces/dish.interface';
 import { act, render, screen } from '@testing-library/react';
 import { Suspense } from 'react';
 
@@ -11,7 +11,7 @@ vi.mock('@/app/(public)/(home)/actions/get-home-dishes', () => ({
 
 const pizzasCategoryId = '1a36f2cc-7610-4d82-a07d-8b66c46ebb8b';
 
-const pepperoniPizza: Dish = {
+const pepperoniPizza: StaticDish = {
   id: '2a0f2e1e-344d-4ca9-8d46-bdff5cf71af3',
   name: 'Pepperoni Pizza',
   slug: 'pepperoni-pizza',
@@ -22,7 +22,7 @@ const pepperoniPizza: Dish = {
   categoryId: pizzasCategoryId,
 };
 
-const hawaiianPizza: Dish = {
+const hawaiianPizza: StaticDish = {
   id: '8aa3b12f-560e-4157-af53-4de19fa471a0',
   name: 'Hawaiian Pizza',
   slug: 'hawaiian-pizza',
@@ -39,7 +39,7 @@ describe('Test on <DishesGrid /> component', () => {
    * on every re-render. The mock has to do the same, otherwise React warns
    * about a component suspended by an uncached promise.
    */
-  const mockHomeDishes = (dishes: Dish[]) => {
+  const mockHomeDishes = (dishes: StaticDish[]) => {
     const request = Promise.resolve(dishes);
 
     mocks.getHomeDishes.mockReturnValue(request);

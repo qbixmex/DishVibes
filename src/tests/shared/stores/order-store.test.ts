@@ -1,5 +1,5 @@
 import { MAX_QUANTITY, MIN_QUANTITY } from '@/shared/constants/order';
-import type { Dish } from '@/shared/interfaces/dish.interface';
+import type { StaticDish } from '@/shared/interfaces/dish.interface';
 import {
   toOrderDishSnapshot,
   useOrderStore,
@@ -7,7 +7,7 @@ import {
 } from '@/shared/stores/order-store';
 import { resetOrderStore } from '@/tests/utils/order';
 
-const dish: Dish = {
+const dish: StaticDish = {
   id: 'd2f9d32f-fa53-4848-a8dc-675fce14641a',
   name: 'Pepperoni Pizza',
   slug: 'pepperoni-pizza',

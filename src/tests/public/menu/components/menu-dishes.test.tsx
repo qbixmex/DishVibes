@@ -1,5 +1,5 @@
 import { MenuDishes } from '@/app/(public)/menu/(components)/menu-dishes';
-import type { Dish } from '@/shared/interfaces/dish.interface';
+import type { StaticDish } from '@/shared/interfaces/dish.interface';
 import { render, screen } from '@testing-library/react';
 
 const mocks = vi.hoisted(() => ({
@@ -11,7 +11,7 @@ vi.mock('@/app/(public)/menu/(actions)/get-dishes.action', () => ({
 }));
 
 vi.mock('@/app/(public)/menu/(components)/dishes-grid', () => ({
-  DishesGrid: ({ dishes }: { dishes: Dish[] }) => (
+  DishesGrid: ({ dishes }: { dishes: StaticDish[] }) => (
     <div data-testid="dishes-grid">{dishes.length}</div>
   ),
 }));

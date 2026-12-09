@@ -1,8 +1,8 @@
 import { DishesGrid } from '@/app/(public)/menu/(components)/dishes-grid';
-import type { Dish } from '@/shared/interfaces/dish.interface';
+import type { StaticDish } from '@/shared/interfaces/dish.interface';
 import { render, screen } from '@testing-library/react';
 
-const createDish = (overrides: Partial<Dish> = {}): Dish => ({
+const createDish = (overrides: Partial<StaticDish> = {}): StaticDish => ({
   id: '029a42b3-9914-492a-bd70-f0d2c4742b19',
   name: 'Pepperoni Pizza',
   slug: 'pepperoni-pizza',

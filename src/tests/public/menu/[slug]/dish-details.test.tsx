@@ -1,10 +1,10 @@
 import { DishDetails } from '@/app/(public)/menu/[slug]/dish-details';
 import { categories } from '@/shared/data/categories';
-import type { Dish } from '@/shared/interfaces/dish.interface';
+import type { StaticDish } from '@/shared/interfaces/dish.interface';
 import { isInaccessible, render, screen } from '@testing-library/react';
 
 vi.mock('@/app/(public)/menu/[slug]/dish-order-form', () => ({
-  DishOrderForm: ({ dish }: { dish: Dish }) => (
+  DishOrderForm: ({ dish }: { dish: StaticDish }) => (
     <div data-testid="dish-order-form">{dish.price}</div>
   ),
 }));
@@ -13,7 +13,7 @@ const pizzasCategoryId = categories.find(
   (category) => category.name === 'Pizza',
 )?.id as string;
 
-const createDish = (overrides: Partial<Dish> = {}): Dish => ({
+const createDish = (overrides: Partial<StaticDish> = {}): StaticDish => ({
   id: 'd2f9d32f-fa53-4848-a8dc-675fce14641a',
   name: 'Pepperoni Pizza',
   slug: 'pepperoni-pizza',

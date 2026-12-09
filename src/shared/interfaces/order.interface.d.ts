@@ -1,11 +1,11 @@
-import type { Dish } from "./dish.interface";
+import type { StaticDish } from "./dish.interface";
 
 /**
  * The dish fields kept on an order line so the orders page can render
  * without fetching the dish again. Prices are re-validated on checkout.
  */
 export type OrderDishSnapshot = Pick<
-  Dish,
+  StaticDish,
   "id" | "name" | "slug" | "imageUrl" | "description" | "price"
 >;
 
@@ -18,7 +18,7 @@ export interface OrderLine {
   quantity: number;
   /** Special instructions for this line, empty when there are none. */
   specialInstructions: string;
-  /** Dish data used for display. */
+  /** StaticDish data used for display. */
   dish: OrderDishSnapshot;
 }
 

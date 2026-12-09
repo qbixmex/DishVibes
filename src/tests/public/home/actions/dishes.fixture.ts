@@ -1,4 +1,4 @@
-import type { Dish } from '@/shared/interfaces/dish.interface';
+import type { StaticDish } from '@/shared/interfaces/dish.interface';
 
 export const pizzasCategoryId = '96b43168-2e20-4e17-b96f-b3b265fef9c1';
 export const hamburgersCategoryId = '898238e8-b054-479c-a6b8-9dee051937fd';
@@ -7,7 +7,7 @@ export const sidesCategoryId = 'e205d6d5-7088-4b8a-b86c-3fa5da0f4367';
 export const dessertsCategoryId = '3f5182fa-f9a8-4495-9dd0-c13e7ebd1e72';
 
 /** Mirrors the rows the database would return, in insert order. */
-export const createDbDishes = (): Dish[] => [
+export const createDbDishes = (): StaticDish[] => [
   {
     id: '986e882b-5137-480c-8c20-00f0126cef2d',
     name: 'Pizza Margherita',
@@ -71,7 +71,7 @@ export const createDbDishes = (): Dish[] => [
 ];
 
 /** A row inserted later, to simulate a write that happens after the seed. */
-export const createExtraDish = (): Dish => ({
+export const createExtraDish = (): StaticDish => ({
   id: '2d50d04d-9066-4ba3-8ed0-d5857f10d0fa',
   name: 'Pizza Marinara',
   slug: 'pizza-marinara',

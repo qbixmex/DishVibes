@@ -1,0 +1,34 @@
+@reference "#globals";
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: --spacing(8);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: --spacing(3);
+}
+
+.submitContent {
+  display: inline-flex;
+  align-items: center;
+  gap: --spacing(2);
+}
+
+.spinner {
+  animation: spin 1s linear infinite;
+}
+
+.emptyOptions {
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

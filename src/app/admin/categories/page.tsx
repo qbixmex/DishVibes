@@ -1,7 +1,19 @@
-export default function CategoriesPage() {
+import { Suspense } from 'react';
+import { CategoriesView } from './categories-view';
+
+type Props = Readonly<{
+  searchParams: Promise<{
+    query?: string;
+    page?: string;
+  }>;
+}>;
+
+function CategoriesPage({ searchParams }: Props) {
   return (
-    <div className="container mx-auto p-5">
-      <h1 className="text-3xl font-bold">Categories Page</h1>
-    </div>
+    <Suspense>
+      <CategoriesView searchParams={searchParams} />
+    </Suspense>
   );
 }
+
+export default CategoriesPage;

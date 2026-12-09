@@ -1,7 +1,7 @@
 import { dishes } from '@/shared/data/all-dishes';
 import { categories, firstCategoryId } from '@/shared/data/categories';
-import type { Category } from '@/shared/interfaces/category.interface';
-import type { Dish } from '@/shared/interfaces/dish.interface';
+import type { StaticCategory } from '@/shared/interfaces/category.interface';
+import type { StaticDish } from '@/shared/interfaces/dish.interface';
 
 /**
  * Maximum amount of dishes the search panel lists. The panel is scrollable,
@@ -24,7 +24,7 @@ export const normalizeSearchText = (value: string): string => {
     .replace(/\s+/g, ' ');
 };
 
-const categoryMatches = (category: Category, term: string): boolean => {
+const categoryMatches = (category: StaticCategory, term: string): boolean => {
   const candidates = [category.name, category.slug, ...category.aliases];
 
   return candidates.some((candidate) => {
@@ -41,13 +41,13 @@ const categoryMatches = (category: Category, term: string): boolean => {
  * aliases ("hamburguers" resolves to Burgers). Returns `null` when the term
  * does not point at a single category.
  */
-export const resolveCategoryFromTerm = (term: string): Category | null => {
+export const resolveCategoryFromTerm = (term: string): StaticCategory | null => {
   const normalizedTerm = normalizeSearchText(term);
 
   // One-letter terms are too fuzzy for category resolution.
   if (normalizedTerm.length < 2) return null;
 
-  let bestMatch: { category: Category; length: number } | null = null;
+  let bestMatch: { category: StaticCategory; length: number } | null = null;
 
   for (const category of categories) {
     if (!categoryMatches(category, normalizedTerm)) continue;
@@ -72,9 +72,9 @@ export const resolveCategoryFromTerm = (term: string): Category | null => {
 };
 
 const scoreDish = (
-  dish: Dish,
+  dish: StaticDish,
   term: string,
-  category: Category | null,
+  category: StaticCategory | null,
 ): number | null => {
   const name = normalizeSearchText(dish.name);
 
@@ -90,7 +90,7 @@ const scoreDish = (
 
 const buildSeeAllHref = (
   term: string,
-  category: Category | null,
+  category: StaticCategory | null,
   total: number,
 ): string | null => {
   if (total === 0) return null;
@@ -101,8 +101,8 @@ const buildSeeAllHref = (
 
 export type DishSearchResults = Readonly<{
   term: string;
-  category: Category | null;
-  dishes: Dish[];
+  category: StaticCategory | null;
+  dishes: StaticDish[];
   total: number;
   seeAllHref: string | null;
   isPopular: boolean;
@@ -138,7 +138,7 @@ export const searchDishes = (term?: string | null): DishSearchResults => {
       score: scoreDish(dish, normalizedTerm, category),
     }))
     .filter(
-      (entry): entry is { dish: Dish; index: number; score: number } =>
+      (entry): entry is { dish: StaticDish; index: number; score: number } =>
         entry.score !== null,
     )
     .sort((a, b) => a.score - b.score || a.index - b.index)

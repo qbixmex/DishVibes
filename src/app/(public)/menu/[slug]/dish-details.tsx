@@ -4,12 +4,12 @@ import Link from 'next/link';
 import { ArrowLeft, Circle, Triangle } from 'lucide-react';
 import { categories } from '@/shared/data/categories';
 import { formatCurrency } from '@/lib/utils';
-import type { Dish } from '@/shared/interfaces/dish.interface';
+import type { StaticDish } from '@/shared/interfaces/dish.interface';
 import { DishOrderForm } from './dish-order-form';
 import styles from './styles.module.css';
 
 type Props = Readonly<{
-  dish: Dish;
+  dish: StaticDish;
 }>;
 
 export const DishDetails: FC<Props> = ({ dish }) => {
