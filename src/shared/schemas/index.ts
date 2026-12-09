@@ -4,8 +4,13 @@ export {
   createCategorySchema,
   editCategorySchema,
   MAX_CATEGORY_ALIASES,
+  reorderCategoriesSchema,
 } from './category';
-export type { CreateCategoryValues, EditCategoryValues } from './category';
+export type {
+  CreateCategoryValues,
+  EditCategoryValues,
+  ReorderCategoriesValues,
+} from './category';
 export {
   createDishSchema,
   editDishSchema,

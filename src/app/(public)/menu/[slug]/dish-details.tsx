@@ -2,7 +2,6 @@ import type { FC } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, Circle, Triangle } from 'lucide-react';
-import { categories } from '@/shared/data/categories';
 import { formatCurrency } from '@/lib/utils';
 import type { StaticDish } from '@/shared/interfaces/dish.interface';
 import { DishOrderForm } from './dish-order-form';
@@ -10,11 +9,10 @@ import styles from './styles.module.css';
 
 type Props = Readonly<{
   dish: StaticDish;
+  categoryName: string | null;
 }>;
 
-export const DishDetails: FC<Props> = ({ dish }) => {
-  const category = categories.find((category) => category.id === dish.categoryId);
-
+export const DishDetails: FC<Props> = ({ dish, categoryName }) => {
   return (
     <article className={styles.dishDetails}>
       <Link href="/menu" className={styles.backLink}>
@@ -43,9 +41,9 @@ export const DishDetails: FC<Props> = ({ dish }) => {
             />
           )}
 
-          {category && (
+          {categoryName && (
             <figcaption className={styles.categoryBadge}>
-              {category.name}
+              {categoryName}
             </figcaption>
           )}
         </figure>

@@ -1,14 +1,20 @@
 import { DishView } from '@/app/(public)/menu/[slug]/dish-view';
 import type { StaticDish } from '@/shared/interfaces/dish.interface';
+import { categories } from '@/tests/fixtures/categories';
 import { render, screen } from '@testing-library/react';
 
 const mocks = vi.hoisted(() => ({
   getDishBySlug: vi.fn(),
   notFound: vi.fn(),
+  fetchPublicCategories: vi.fn(),
 }));
 
 vi.mock('@/app/(public)/menu/[slug]/(actions)/get-dish-by-slug', () => ({
   getDishBySlug: mocks.getDishBySlug,
+}));
+
+vi.mock('@/app/(public)/(services)', () => ({
+  fetchPublicCategories: mocks.fetchPublicCategories,
 }));
 
 vi.mock('next/navigation', () => ({
@@ -16,8 +22,16 @@ vi.mock('next/navigation', () => ({
 }));
 
 vi.mock('@/app/(public)/menu/[slug]/dish-details', () => ({
-  DishDetails: ({ dish }: { dish: StaticDish }) => (
-    <div data-testid="dish-details">{dish.name}</div>
+  DishDetails: ({
+    dish,
+    categoryName,
+  }: {
+    dish: StaticDish;
+    categoryName: string | null;
+  }) => (
+    <div data-testid="dish-details" data-category={categoryName ?? ''}>
+      {dish.name}
+    </div>
   ),
 }));
 
@@ -43,6 +57,7 @@ describe('Tests on <DishView /> component', () => {
     mocks.notFound.mockImplementation(() => {
       throw new Error('NEXT_NOT_FOUND');
     });
+    mocks.fetchPublicCategories.mockResolvedValue(categories);
     mocks.getDishBySlug.mockResolvedValue({
       success: true,
       dish,
@@ -61,6 +76,15 @@ describe('Tests on <DishView /> component', () => {
     await renderView(dish.slug);
 
     expect(screen.getByTestId('dish-details')).toHaveTextContent(dish.name);
+  });
+
+  test('Should forward the resolved category name to the dish details', async () => {
+    await renderView(dish.slug);
+
+    expect(screen.getByTestId('dish-details')).toHaveAttribute(
+      'data-category',
+      'Pizza',
+    );
   });
 
   test('Should render not found when the dish does not exist', async () => {

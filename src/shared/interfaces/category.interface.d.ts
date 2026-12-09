@@ -1,5 +1,3 @@
-import type { LucideIcon } from 'lucide-react';
-
 export interface Category {
   id: string;
   name: string;
@@ -12,10 +10,11 @@ export interface Category {
 }
 
 /**
- * Presentation-only category used by the public pages, which still read from
- * `src/shared/data/categories.ts` and render a Lucide component directly.
+ * Category used by the public pages. It is a serializable projection of the
+ * database row: `icon` is the persisted icon name and the UI resolves it
+ * through `<CategoryIcon />`.
  */
-export interface StaticCategory
-  extends Pick<Category, 'id' | 'name' | 'slug' | 'aliases'> {
-  icon: LucideIcon;
-}
+export type PublicCategory = Pick<
+  Category,
+  'id' | 'name' | 'slug' | 'aliases' | 'icon'
+>;

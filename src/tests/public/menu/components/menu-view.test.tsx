@@ -1,12 +1,18 @@
 import { MenuView } from '@/app/(public)/menu/(components)/menu-view';
+import { categories } from '@/tests/fixtures/categories';
 import { render, screen } from '@testing-library/react';
 
 const mocks = vi.hoisted(() => ({
   shouldSuspend: false,
+  fetchPublicCategories: vi.fn(),
 }));
 
 vi.mock('next/server', () => ({
   connection: vi.fn(),
+}));
+
+vi.mock('@/app/(public)/(services)', () => ({
+  fetchPublicCategories: mocks.fetchPublicCategories,
 }));
 
 vi.mock('@/app/(public)/menu/(components)/categories-selector', () => ({
@@ -32,6 +38,7 @@ const renderView = async (searchParams: Record<string, string> = {}) => {
 describe('Test on <MenuView /> component', () => {
   beforeEach(() => {
     mocks.shouldSuspend = false;
+    mocks.fetchPublicCategories.mockResolvedValue(categories);
   });
 
   test('Should render the categories selector and the menu dishes', async () => {

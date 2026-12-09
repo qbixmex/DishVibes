@@ -2,6 +2,7 @@ import type { FC } from 'react';
 import Link from 'next/link';
 import { Check, X } from 'lucide-react';
 import { ADMIN_ROUTES } from '@/shared/constants/admin.routes';
+import { resolveUsersPerPage } from '@/shared/constants/user';
 import { fetchUsersAction, updateUserStateAction } from '../(actions)';
 import {
   Table,
@@ -30,22 +31,41 @@ import { ActiveSwitch } from '@/shared/components/active-switch';
 import { DeleteUser } from './delete-user';
 import { EditUser } from './edit-user';
 import { ShowProfile } from './show-profile';
+import { UsersPerPage } from './users-per-page';
 import styles from './users-table.module.css';
 
 type Props = Readonly<{
   query: string;
   currentPage: string;
+  perPage: string;
 }>;
 
-export const UsersTable: FC<Props> = async ({ query, currentPage }) => {
+export const UsersTable: FC<Props> = async ({
+  query,
+  currentPage,
+  perPage,
+}) => {
   const pageNumber = Number(currentPage);
-  const options: { page?: number; searchTerm: string } = { searchTerm: query };
+  const pageSize = resolveUsersPerPage(perPage);
+  const options: {
+    page?: number;
+    take: number | 'all';
+    searchTerm: string;
+  } = {
+    searchTerm: query,
+    take: pageSize,
+  };
 
   if (Number.isInteger(pageNumber) && pageNumber > 1) {
     options.page = pageNumber;
   }
 
-  const { users = [], pagination } = await fetchUsersAction(options);
+  const {
+    users = [],
+    pagination,
+    total: fetchedTotal,
+  } = await fetchUsersAction(options);
+  const total = fetchedTotal ?? 0;
 
   if (!users || users.length === 0) {
     return (
@@ -62,6 +82,15 @@ export const UsersTable: FC<Props> = async ({ query, currentPage }) => {
       </Empty>
     );
   }
+
+  const resolvedPage = pagination?.currentPage ?? 1;
+  const start = pageSize === 'all' ? 1 : (resolvedPage - 1) * pageSize + 1;
+  const end =
+    pageSize === 'all' ? total : Math.min(resolvedPage * pageSize, total);
+  const summary =
+    total === 1
+      ? 'Showing 1 of 1 user'
+      : `Showing ${start}–${end} of ${total} users`;
 
   return (
     <div className={styles.wrapper}>
@@ -141,11 +170,19 @@ export const UsersTable: FC<Props> = async ({ query, currentPage }) => {
         </Table>
       </div>
 
-      {pagination && pagination.totalPages > 1 && (
-        <div className={styles.pagination}>
-          <Pagination totalPages={pagination.totalPages} />
+      <div className={styles.footer}>
+        <p className={styles.summary} aria-live="polite">
+          {summary}
+        </p>
+        <div className={styles.footerPagination}>
+          {pagination && pagination.totalPages > 1 && (
+            <Pagination totalPages={pagination.totalPages} />
+          )}
         </div>
-      )}
+        <div className={styles.footerPerPage}>
+          <UsersPerPage />
+        </div>
+      </div>
     </div>
   );
 };

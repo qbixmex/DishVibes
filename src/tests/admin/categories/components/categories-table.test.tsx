@@ -2,8 +2,10 @@ const { mockFetchCategoriesAction } = vi.hoisted(() => ({
   mockFetchCategoriesAction: vi.fn(),
 }));
 
+let currentSearch = 'page=1';
+
 vi.mock('next/navigation', () => ({
-  useSearchParams: () => new URLSearchParams('page=1'),
+  useSearchParams: () => new URLSearchParams(currentSearch),
   usePathname: () => '/admin/categories',
   useRouter: () => ({ replace: vi.fn() }),
 }));
@@ -41,10 +43,17 @@ const defaultResponse = {
     currentPage: 1,
     totalPages: 1,
   },
+  total: categoriesMock.length,
 };
 
-const renderComponent = async (query = '', currentPage = '1') => {
-  const ServerComponent = await CategoriesTable({ query, currentPage });
+const renderComponent = async (
+  query = '',
+  currentPage = '1',
+  perPage = '',
+) => {
+  currentSearch = perPage ? `perPage=${perPage}` : '';
+
+  const ServerComponent = await CategoriesTable({ query, currentPage, perPage });
 
   return render(ServerComponent);
 };
@@ -118,6 +127,50 @@ describe('Tests on CategoriesTable', () => {
     expect(screen.getAllByTestId('delete-category')).toHaveLength(2);
   });
 
+  test('Should render the drag handles when there is no search', async () => {
+    await renderComponent();
+
+    expect(
+      screen.getByRole('button', { name: 'Reorder Burgers' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Reorder Pizza' }),
+    ).toBeInTheDocument();
+  });
+
+  test('Should hide the drag handles while searching', async () => {
+    await renderComponent('burger');
+
+    expect(
+      screen.queryByRole('button', { name: 'Reorder Burgers' }),
+    ).not.toBeInTheDocument();
+  });
+
+  test('Should render the footer summary and the per-page selector', async () => {
+    await renderComponent();
+
+    expect(
+      screen.getByText('Showing 1–2 of 2 categories'),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Categories per page')).toHaveValue('12');
+  });
+
+  test('Should display global positions on a later page', async () => {
+    mockFetchCategoriesAction.mockResolvedValue({
+      ...defaultResponse,
+      pagination: { currentPage: 2, totalPages: 2 },
+      total: 14,
+    });
+
+    await renderComponent('', '2');
+
+    expect(screen.getByText('13')).toBeInTheDocument();
+    expect(screen.getByText('14')).toBeInTheDocument();
+    expect(
+      screen.getByText('Showing 13–14 of 14 categories'),
+    ).toBeInTheDocument();
+  });
+
   test('Should hide the pagination when there is a single page', async () => {
     await renderComponent();
 
@@ -135,21 +188,34 @@ describe('Tests on CategoriesTable', () => {
     expect(screen.getByTestId('pagination')).toBeInTheDocument();
   });
 
-  test('Should forward the search term without a page for the first page', async () => {
-    await renderComponent('burger', '1');
+  test('Should forward the search term and the default page size', async () => {
+    await renderComponent('burger');
 
     expect(mockFetchCategoriesAction).toHaveBeenCalledWith({
       searchTerm: 'burger',
+      take: 12,
     });
   });
 
-  test('Should forward the page when it is greater than one', async () => {
-    await renderComponent('burger', '2');
+  test('Should forward the page and the selected page size', async () => {
+    await renderComponent('', '2', '24');
 
     expect(mockFetchCategoriesAction).toHaveBeenCalledWith({
-      searchTerm: 'burger',
+      searchTerm: '',
+      take: 24,
       page: 2,
     });
+    expect(screen.getByLabelText('Categories per page')).toHaveValue('24');
+  });
+
+  test('Should forward the all page size', async () => {
+    await renderComponent('', '1', 'all');
+
+    expect(mockFetchCategoriesAction).toHaveBeenCalledWith({
+      searchTerm: '',
+      take: 'all',
+    });
+    expect(screen.getByLabelText('Categories per page')).toHaveValue('all');
   });
 
   test('Should ignore invalid page values', async () => {
@@ -157,6 +223,7 @@ describe('Tests on CategoriesTable', () => {
 
     expect(mockFetchCategoriesAction).toHaveBeenCalledWith({
       searchTerm: '',
+      take: 12,
     });
   });
 
@@ -164,6 +231,7 @@ describe('Tests on CategoriesTable', () => {
     mockFetchCategoriesAction.mockResolvedValue({
       ...defaultResponse,
       categories: [],
+      total: 0,
     });
 
     await renderComponent();
@@ -178,6 +246,7 @@ describe('Tests on CategoriesTable', () => {
       message: 'Categories could not be fetched',
       categories: null,
       pagination: null,
+      total: null,
     });
 
     await renderComponent();

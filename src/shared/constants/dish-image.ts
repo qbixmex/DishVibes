@@ -1,19 +1,17 @@
-export const DISH_IMAGE_MAX_SIZE = 2 * 1024 * 1024;
+import { createImageUploadConstraints } from './image-upload';
 
-export const DISH_IMAGE_MAX_SIZE_LABEL = '2 MB';
+export const DISH_IMAGE_CONSTRAINTS = createImageUploadConstraints();
 
-export const DISH_IMAGE_ACCEPTED_TYPES: readonly string[] = [
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'image/avif',
-];
+export const DISH_IMAGE_MAX_SIZE = DISH_IMAGE_CONSTRAINTS.maxSize;
 
-export const DISH_IMAGE_ACCEPT = DISH_IMAGE_ACCEPTED_TYPES.join(',');
+export const DISH_IMAGE_MAX_SIZE_LABEL = DISH_IMAGE_CONSTRAINTS.maxSizeLabel;
 
-export const DISH_IMAGE_TYPE_ERROR =
-  'The image must be a JPEG, PNG, WebP or AVIF file';
+export const DISH_IMAGE_ACCEPTED_TYPES = DISH_IMAGE_CONSTRAINTS.acceptedTypes;
 
-export const DISH_IMAGE_EMPTY_ERROR = 'The image file is empty';
+export const DISH_IMAGE_ACCEPT = DISH_IMAGE_CONSTRAINTS.accept;
 
-export const DISH_IMAGE_SIZE_ERROR = `The image exceeds the ${DISH_IMAGE_MAX_SIZE_LABEL} limit`;
+export const DISH_IMAGE_TYPE_ERROR = DISH_IMAGE_CONSTRAINTS.typeError;
+
+export const DISH_IMAGE_EMPTY_ERROR = DISH_IMAGE_CONSTRAINTS.emptyError;
+
+export const DISH_IMAGE_SIZE_ERROR = DISH_IMAGE_CONSTRAINTS.sizeError;

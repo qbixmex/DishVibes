@@ -1,5 +1,6 @@
 const { mockPrisma } = vi.hoisted(() => ({
   mockPrisma: {
+    $transaction: vi.fn(),
     category: {
       count: vi.fn(),
       findMany: vi.fn(),
@@ -26,6 +27,7 @@ import {
   insertCategory,
   nameExists,
   removeCategory,
+  reorderCategories,
   slugExists,
   updateCategoryRecord,
 } from '@/app/admin/categories/(services)/categories.repository';
@@ -56,6 +58,8 @@ const selectedCategory = expect.objectContaining({
 describe('Tests on the Prisma categories repository', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockPrisma.$transaction.mockResolvedValue([]);
+    mockPrisma.category.update.mockResolvedValue({});
   });
 
   test('Should return the first page of categories ordered by sort order and name', async () => {
@@ -75,6 +79,24 @@ describe('Tests on the Prisma categories repository', () => {
     expect(result.categories).toEqual([dbCategory]);
     expect(result.currentPage).toBe(1);
     expect(result.totalPages).toBe(2);
+    expect(result.total).toBe(16);
+  });
+
+  test('Should return every category without pagination when take is all', async () => {
+    mockPrisma.category.findMany.mockResolvedValue([dbCategory]);
+
+    const result = await findCategories({ take: 'all' });
+
+    expect(mockPrisma.category.count).not.toHaveBeenCalled();
+    expect(mockPrisma.category.findMany).toHaveBeenCalledWith({
+      where: {},
+      select: selectedCategory,
+      orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+    });
+    expect(result.categories).toEqual([dbCategory]);
+    expect(result.currentPage).toBe(1);
+    expect(result.totalPages).toBe(1);
+    expect(result.total).toBe(1);
   });
 
   test('Should clamp the requested page to the last page', async () => {
@@ -84,7 +106,7 @@ describe('Tests on the Prisma categories repository', () => {
     const result = await findCategories({ page: 99 });
 
     expect(mockPrisma.category.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({ skip: 8 }),
+      expect.objectContaining({ skip: CATEGORIES_PER_PAGE }),
     );
     expect(result.currentPage).toBe(2);
   });
@@ -318,6 +340,123 @@ describe('Tests on the Prisma categories repository', () => {
     const category = await updateCategoryRecord('missing', { name: 'Nobody' });
 
     expect(category).toBeNull();
+    expect(mockPrisma.category.update).not.toHaveBeenCalled();
+  });
+
+  test('Should reorder every category contiguously', async () => {
+    mockPrisma.category.findMany.mockResolvedValue([
+      { id: 'cat_a', sortOrder: 1 },
+      { id: 'cat_b', sortOrder: 2 },
+      { id: 'cat_c', sortOrder: 3 },
+    ]);
+
+    const result = await reorderCategories({
+      orderedIds: ['cat_c', 'cat_a', 'cat_b'],
+    });
+
+    expect(mockPrisma.category.findMany).toHaveBeenCalledWith({
+      select: { id: true, sortOrder: true },
+      orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+    });
+    expect(mockPrisma.category.update).toHaveBeenNthCalledWith(1, {
+      where: { id: 'cat_c' },
+      data: { sortOrder: 1 },
+    });
+    expect(mockPrisma.category.update).toHaveBeenNthCalledWith(2, {
+      where: { id: 'cat_a' },
+      data: { sortOrder: 2 },
+    });
+    expect(mockPrisma.category.update).toHaveBeenNthCalledWith(3, {
+      where: { id: 'cat_b' },
+      data: { sortOrder: 3 },
+    });
+    expect(mockPrisma.$transaction).toHaveBeenCalledTimes(1);
+    expect(result).toEqual({
+      ok: true,
+      changedIds: ['cat_c', 'cat_a', 'cat_b'],
+    });
+  });
+
+  test('Should only reorder the requested page slice', async () => {
+    mockPrisma.category.findMany.mockResolvedValue([
+      { id: 'cat_a', sortOrder: 1 },
+      { id: 'cat_b', sortOrder: 2 },
+      { id: 'cat_c', sortOrder: 3 },
+      { id: 'cat_d', sortOrder: 4 },
+      { id: 'cat_e', sortOrder: 5 },
+    ]);
+
+    const result = await reorderCategories({
+      orderedIds: ['cat_d', 'cat_c'],
+      offset: 2,
+    });
+
+    expect(mockPrisma.category.update).toHaveBeenNthCalledWith(1, {
+      where: { id: 'cat_d' },
+      data: { sortOrder: 3 },
+    });
+    expect(mockPrisma.category.update).toHaveBeenNthCalledWith(2, {
+      where: { id: 'cat_c' },
+      data: { sortOrder: 4 },
+    });
+    expect(mockPrisma.category.update).toHaveBeenCalledTimes(2);
+    expect(result).toEqual({
+      ok: true,
+      changedIds: ['cat_d', 'cat_c'],
+    });
+  });
+
+  test('Should skip the transaction when the order does not change', async () => {
+    mockPrisma.category.findMany.mockResolvedValue([
+      { id: 'cat_a', sortOrder: 1 },
+      { id: 'cat_b', sortOrder: 2 },
+    ]);
+
+    const result = await reorderCategories({
+      orderedIds: ['cat_a', 'cat_b'],
+    });
+
+    expect(mockPrisma.category.update).not.toHaveBeenCalled();
+    expect(mockPrisma.$transaction).not.toHaveBeenCalled();
+    expect(result).toEqual({ ok: true, changedIds: [] });
+  });
+
+  test('Should reject a stale page slice', async () => {
+    mockPrisma.category.findMany.mockResolvedValue([
+      { id: 'cat_a', sortOrder: 1 },
+      { id: 'cat_b', sortOrder: 2 },
+      { id: 'cat_c', sortOrder: 3 },
+    ]);
+
+    const result = await reorderCategories({
+      orderedIds: ['cat_a', 'cat_missing'],
+    });
+
+    expect(result).toEqual({
+      ok: false,
+      reason: 'mismatch',
+      changedIds: [],
+    });
+    expect(mockPrisma.category.update).not.toHaveBeenCalled();
+    expect(mockPrisma.$transaction).not.toHaveBeenCalled();
+  });
+
+  test('Should reject an offset outside the list', async () => {
+    mockPrisma.category.findMany.mockResolvedValue([
+      { id: 'cat_a', sortOrder: 1 },
+      { id: 'cat_b', sortOrder: 2 },
+    ]);
+
+    const result = await reorderCategories({
+      orderedIds: ['cat_a'],
+      offset: 5,
+    });
+
+    expect(result).toEqual({
+      ok: false,
+      reason: 'mismatch',
+      changedIds: [],
+    });
     expect(mockPrisma.category.update).not.toHaveBeenCalled();
   });
 

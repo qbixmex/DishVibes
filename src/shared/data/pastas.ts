@@ -1,8 +1,6 @@
 import type { StaticDish } from "../interfaces/dish.interface";
-import { categories } from "./categories";
-
-const categoryId = categories
-  .find((category) => category.name.toLowerCase() === 'pasta')?.id ?? '';
+// Category ids come from `prisma/seed.ts`; dishes move to the database later.
+const categoryId = '6b0991d5';
 
 export const pastas: StaticDish[] = [
   {

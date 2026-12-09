@@ -1,6 +1,6 @@
 import { act } from 'react';
 import { DishesSection } from '@/app/(public)/(home)/dishes-section';
-import { firstCategoryId } from '@/shared/data/categories';
+import { categories, firstCategoryId } from '@/tests/fixtures/categories';
 import { render, screen } from '@testing-library/react';
 
 vi.mock('next/dynamic', () => ({
@@ -13,11 +13,18 @@ vi.mock('@/app/(public)/(home)/dishes-section/categories-selector', () => ({
   CategoriesSelector: () => <div data-testid="categories-selector" />,
 }));
 
+const pizza = categories.find((category) => category.slug === 'pizza');
+
+if (!pizza) throw new Error('Category [Pizza] not found');
+
 describe('Test on <DishesSection /> component', () => {
   const renderSection = async (category?: string) => {
     await act(async () => {
       render(
-        <DishesSection searchParams={Promise.resolve({ category })} />,
+        <DishesSection
+          categories={categories}
+          searchParams={Promise.resolve({ category })}
+        />,
       );
     });
   };
@@ -30,11 +37,19 @@ describe('Test on <DishesSection /> component', () => {
   });
 
   test('Should pass the selected category to the dishes grid', async () => {
-    await renderSection('pizza-4x6g');
+    await renderSection(pizza.id);
 
     const dishesGrid = screen.getByTestId('dishes-grid');
 
-    expect(dishesGrid).toHaveTextContent('category:pizza-4x6g');
+    expect(dishesGrid).toHaveTextContent(`category:${pizza.id}`);
+  });
+
+  test('Should resolve the selected category from its slug', async () => {
+    await renderSection(pizza.slug);
+
+    const dishesGrid = screen.getByTestId('dishes-grid');
+
+    expect(dishesGrid).toHaveTextContent(`category:${pizza.id}`);
   });
 
   test('Should pass null when there is no selected category', async () => {

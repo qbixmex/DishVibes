@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Kbd } from '@/components/ui/kbd';
+import { getCategoryName } from '@/lib/categories';
 import { SearchResultItem } from './search-result-item';
 import type { useSearchDish } from './use-search-dish';
 import styles from './styles.module.css';
@@ -24,6 +25,7 @@ export const SearchPanel: FC<Props> = ({ search }) => {
     term,
     activeIndex,
     inputRef,
+    categories,
     results,
     visibleDishes,
     closeSearch,
@@ -105,6 +107,7 @@ export const SearchPanel: FC<Props> = ({ search }) => {
                 <SearchResultItem
                   key={dish.id}
                   dish={dish}
+                  categoryName={getCategoryName(categories, dish.categoryId)}
                   index={index}
                   isActive={index === activeIndex}
                   onActivate={() => setActiveIndex(index)}

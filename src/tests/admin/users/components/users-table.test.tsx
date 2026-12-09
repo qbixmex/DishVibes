@@ -13,6 +13,10 @@ vi.mock('@/app/admin/users/(actions)', () => ({
   updateUserStateAction: vi.fn(),
 }));
 
+vi.mock('@/app/admin/users/(components)/users-per-page', () => ({
+  UsersPerPage: () => <span data-testid="users-per-page" />,
+}));
+
 vi.mock('@/app/admin/users/(components)/edit-user', () => ({
   EditUser: () => <span data-testid="edit-user" />,
 }));
@@ -45,10 +49,21 @@ const defaultResponse = {
     currentPage: 1,
     totalPages: 1,
   },
+  total: usersMock.length,
 };
 
-const renderComponent = async () => {
-  const ServerComponent = await UsersTable({ query: '', currentPage: '1' });
+type RenderOptions = Readonly<{
+  query?: string;
+  currentPage?: string;
+  perPage?: string;
+}>;
+
+const renderComponent = async (options?: RenderOptions) => {
+  const ServerComponent = await UsersTable({
+    query: options?.query ?? '',
+    currentPage: options?.currentPage ?? '1',
+    perPage: options?.perPage ?? '',
+  });
 
   return render(ServerComponent);
 };
@@ -87,6 +102,48 @@ describe('Tests on UsersTable', () => {
     expect(screen.getAllByTestId('active-switch')).toHaveLength(2);
   });
 
+  test('Should show the summary and the per-page selector', async () => {
+    await renderComponent();
+
+    expect(screen.getByText('Showing 1–2 of 2 users')).toBeInTheDocument();
+    expect(screen.getByTestId('users-per-page')).toBeInTheDocument();
+  });
+
+  test('Should fetch the default page size', async () => {
+    await renderComponent();
+
+    expect(mockFetchUsersAction).toHaveBeenCalledWith({
+      searchTerm: '',
+      take: 8,
+    });
+  });
+
+  test('Should fetch the requested page size and page', async () => {
+    await renderComponent({ currentPage: '2', perPage: '24' });
+
+    expect(mockFetchUsersAction).toHaveBeenCalledWith({
+      searchTerm: '',
+      take: 24,
+      page: 2,
+    });
+  });
+
+  test('Should fetch every user when all is selected', async () => {
+    mockFetchUsersAction.mockResolvedValue({
+      ...defaultResponse,
+      pagination: null,
+    });
+
+    await renderComponent({ perPage: 'all' });
+
+    expect(mockFetchUsersAction).toHaveBeenCalledWith({
+      searchTerm: '',
+      take: 'all',
+    });
+    expect(screen.getByText('Showing 1–2 of 2 users')).toBeInTheDocument();
+    expect(screen.queryByTestId('pagination')).not.toBeInTheDocument();
+  });
+
   test('Should hide the pagination when there is a single page', async () => {
     await renderComponent();
 
@@ -108,6 +165,7 @@ describe('Tests on UsersTable', () => {
     mockFetchUsersAction.mockResolvedValue({
       ...defaultResponse,
       users: [],
+      total: 0,
     });
 
     await renderComponent();

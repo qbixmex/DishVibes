@@ -4,6 +4,7 @@ import type { KeyboardEvent } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { SEARCH_RESULT_LIMIT, searchDishes } from '@/lib/dish-search';
+import type { PublicCategory } from '@/shared/interfaces/category.interface';
 import type { StaticDish } from '@/shared/interfaces/dish.interface';
 
 /**
@@ -12,14 +13,17 @@ import type { StaticDish } from '@/shared/interfaces/dish.interface';
  * The panel starts without a highlighted result. Arrow keys wrap around the
  * visible results, Enter opens the highlighted one and Escape closes it.
  */
-export const useSearchDish = () => {
+export const useSearchDish = (categories: readonly PublicCategory[]) => {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [term, setTerm] = useState('');
   const [activeIndex, setActiveIndex] = useState(-1);
 
-  const results = useMemo(() => searchDishes(term), [term]);
+  const results = useMemo(
+    () => searchDishes(categories, term),
+    [categories, term],
+  );
   const visibleDishes = useMemo(
     () => results.dishes.slice(0, SEARCH_RESULT_LIMIT),
     [results.dishes],
@@ -102,6 +106,7 @@ export const useSearchDish = () => {
     term,
     activeIndex,
     inputRef,
+    categories,
     results,
     visibleDishes,
     openSearch,

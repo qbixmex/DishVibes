@@ -12,3 +12,15 @@ export { deleteUserApi } from './delete-user.api';
 export type { DeleteUserApiResult } from './delete-user.api';
 export { updateUserApi } from './update-user.api';
 export type { UpdateUserApiInput, UpdateUserApiResult } from './update-user.api';
+export { findUserById, updateUserRecord } from './users.repository';
+export {
+  createCloudinaryClient,
+  deleteUserImageFile,
+  getUserImagePublicId,
+  resolveCloudinaryCredentials,
+  USER_IMAGE_FOLDER,
+} from './cloudinary.service';
+export type {
+  CloudinaryCredentials,
+  DeleteUserImageFileResult,
+} from './cloudinary.service';

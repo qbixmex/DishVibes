@@ -5,7 +5,7 @@ import type { User, ResponseFetchAction } from '../(services)';
 
 type Options = Readonly<{
   page?: number;
-  take?: number;
+  take?: number | 'all';
   searchTerm?: string;
 }>;
 
