@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { SEARCH_RESULT_LIMIT, searchDishes } from '@/lib/dish-search';
 import type { PublicCategory } from '@/shared/interfaces/category.interface';
-import type { StaticDish } from '@/shared/interfaces/dish.interface';
+import type { PublicDish } from '@/shared/interfaces/dish.interface';
 
 /**
  * State and keyboard behavior for the menu search panel.
@@ -13,7 +13,10 @@ import type { StaticDish } from '@/shared/interfaces/dish.interface';
  * The panel starts without a highlighted result. Arrow keys wrap around the
  * visible results, Enter opens the highlighted one and Escape closes it.
  */
-export const useSearchDish = (categories: readonly PublicCategory[]) => {
+export const useSearchDish = (
+  categories: readonly PublicCategory[],
+  dishes: readonly PublicDish[],
+) => {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
@@ -21,8 +24,8 @@ export const useSearchDish = (categories: readonly PublicCategory[]) => {
   const [activeIndex, setActiveIndex] = useState(-1);
 
   const results = useMemo(
-    () => searchDishes(categories, term),
-    [categories, term],
+    () => searchDishes(categories, dishes, term),
+    [categories, dishes, term],
   );
   const visibleDishes = useMemo(
     () => results.dishes.slice(0, SEARCH_RESULT_LIMIT),
@@ -46,7 +49,7 @@ export const useSearchDish = (categories: readonly PublicCategory[]) => {
   }, []);
 
   const goToDish = useCallback(
-    (dish: StaticDish) => {
+    (dish: PublicDish) => {
       setOpen(false);
       setActiveIndex(-1);
       router.push(`/menu/${dish.slug}`);

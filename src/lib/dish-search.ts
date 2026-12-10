@@ -1,7 +1,6 @@
-import { dishes } from '@/shared/data/all-dishes';
 import { isFeaturedCategory } from '@/lib/categories';
 import type { PublicCategory } from '@/shared/interfaces/category.interface';
-import type { StaticDish } from '@/shared/interfaces/dish.interface';
+import type { PublicDish } from '@/shared/interfaces/dish.interface';
 
 /**
  * Maximum amount of dishes the search panel lists. The panel is scrollable,
@@ -78,7 +77,7 @@ export const resolveCategoryFromTerm = (
 };
 
 const scoreDish = (
-  dish: StaticDish,
+  dish: PublicDish,
   term: string,
   category: PublicCategory | null,
 ): number | null => {
@@ -108,18 +107,19 @@ const buildSeeAllHref = (
 export type DishSearchResults = Readonly<{
   term: string;
   category: PublicCategory | null;
-  dishes: StaticDish[];
+  dishes: PublicDish[];
   total: number;
   seeAllHref: string | null;
   isPopular: boolean;
 }>;
 
 /**
- * Searches the static dish catalog by dish name and category name. An empty
+ * Searches the active dish catalog by dish name and category name. An empty
  * term returns the featured dishes shown under "Popular right now".
  */
 export const searchDishes = (
   categories: readonly PublicCategory[],
+  dishes: readonly PublicDish[],
   term?: string | null,
 ): DishSearchResults => {
   const rawTerm = term?.trim() ?? '';
@@ -147,7 +147,7 @@ export const searchDishes = (
       score: scoreDish(dish, normalizedTerm, category),
     }))
     .filter(
-      (entry): entry is { dish: StaticDish; index: number; score: number } =>
+      (entry): entry is { dish: PublicDish; index: number; score: number } =>
         entry.score !== null,
     )
     .sort((a, b) => a.score - b.score || a.index - b.index)

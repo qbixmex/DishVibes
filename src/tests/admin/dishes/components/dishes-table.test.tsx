@@ -18,6 +18,8 @@ vi.mock('@/app/admin/dishes/(actions)', () => ({
   fetchCategoryDishesAction: mockFetchCategoryDishesAction,
   reorderDishesAction: vi.fn(),
   deleteDishAction: vi.fn(),
+  updateDishActiveStateAction: vi.fn(),
+  updateDishFeaturedStateAction: vi.fn(),
 }));
 
 vi.mock('@/app/admin/dishes/(components)/edit-dish', () => ({
@@ -181,13 +183,30 @@ describe('Tests on DishesTable', () => {
     ).not.toBeInTheDocument();
   });
 
-  test('Should render the featured and active badges', async () => {
+  test('Should render the featured and active switches', async () => {
     await renderComponent();
 
-    expect(screen.getByText('featured')).toBeInTheDocument();
-    expect(screen.getByText('regular')).toBeInTheDocument();
-    expect(screen.getByText('active')).toBeInTheDocument();
-    expect(screen.getByText('inactive')).toBeInTheDocument();
+    expect(screen.getAllByRole('switch')).toHaveLength(4);
+    expect(
+      screen.getByRole('switch', {
+        name: 'Toggle featured for Pepperoni Pizza',
+      }),
+    ).toBeChecked();
+    expect(
+      screen.getByRole('switch', {
+        name: 'Toggle featured for Classic Burger',
+      }),
+    ).not.toBeChecked();
+    expect(
+      screen.getByRole('switch', {
+        name: 'Toggle active for Pepperoni Pizza',
+      }),
+    ).toBeChecked();
+    expect(
+      screen.getByRole('switch', {
+        name: 'Toggle active for Classic Burger',
+      }),
+    ).not.toBeChecked();
   });
 
   test('Should render up to three aliases and a +N badge', async () => {
@@ -447,6 +466,7 @@ describe('Tests on DishesTable', () => {
     expect(screen.queryByText(/showing/i)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Reorder Pepperoni Pizza' }))
       .toBeInTheDocument();
+    expect(screen.getAllByRole('switch')).toHaveLength(4);
     expect(screen.queryByTestId('pagination')).not.toBeInTheDocument();
   });
 

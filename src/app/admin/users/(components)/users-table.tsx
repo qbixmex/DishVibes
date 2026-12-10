@@ -27,7 +27,7 @@ import {
 } from '@/components/ui/empty';
 import { UserRound } from 'lucide-react';
 import { Pagination } from '@/shared/components/pagination';
-import { ActiveSwitch } from '@/shared/components/active-switch';
+import { ToggleSwitch } from '@/shared/components/toggle-switch';
 import { DeleteUser } from './delete-user';
 import { EditUser } from './edit-user';
 import { ShowProfile } from './show-profile';
@@ -152,9 +152,11 @@ export const UsersTable: FC<Props> = async ({
                   </div>
                 </TableCell>
                 <TableCell className="text-center">
-                  <ActiveSwitch
+                  <ToggleSwitch
                     resource={{ id: user.id, state: user.isActive }}
                     updateResourceStateAction={updateUserStateAction}
+                    label={`Toggle active for ${user.username}`}
+                    errorMessage={`The active state of ${user.username} could not be updated`}
                   />
                 </TableCell>
                 <TableCell>

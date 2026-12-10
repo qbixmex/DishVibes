@@ -1,3 +1,15 @@
+const { mockFetchPublicDishBySlug, mockFetchPublicDishSlugs } = vi.hoisted(
+  () => ({
+    mockFetchPublicDishBySlug: vi.fn(),
+    mockFetchPublicDishSlugs: vi.fn(),
+  }),
+);
+
+vi.mock('@/app/(public)/(services)', () => ({
+  fetchPublicDishBySlug: mockFetchPublicDishBySlug,
+  fetchPublicDishSlugs: mockFetchPublicDishSlugs,
+}));
+
 import {
   getDishBySlug,
   getDishSlugs,
@@ -7,9 +19,16 @@ import { dishes } from '@/shared/data/all-dishes';
 describe('Tests on getDishBySlug() action', () => {
   const dish = dishes[0];
 
+  beforeEach(() => {
+    mockFetchPublicDishBySlug.mockImplementation(async (slug: string) =>
+      slug === dish.slug ? dish : null,
+    );
+  });
+
   test('Should return the dish that matches the slug', async () => {
     const result = await getDishBySlug(dish.slug);
 
+    expect(mockFetchPublicDishBySlug).toHaveBeenCalledWith(dish.slug);
     expect(result).toEqual({
       success: true,
       dish,
@@ -36,13 +55,20 @@ describe('Tests on getDishBySlug() action', () => {
 });
 
 describe('Tests on getDishSlugs() action', () => {
-  test('Should return the slug of every dish', async () => {
-    const slugs = await getDishSlugs();
+  test('Should return the slug of every active dish', async () => {
+    const slugs = dishes.map((dish) => dish.slug);
 
-    expect(slugs).toEqual(dishes.map((dish) => dish.slug));
+    mockFetchPublicDishSlugs.mockResolvedValue(slugs);
+
+    await expect(getDishSlugs()).resolves.toEqual(slugs);
+    expect(mockFetchPublicDishSlugs).toHaveBeenCalledTimes(1);
   });
 
   test('Should not return duplicated slugs', async () => {
+    mockFetchPublicDishSlugs.mockResolvedValue(
+      dishes.map((dish) => dish.slug),
+    );
+
     const slugs = await getDishSlugs();
 
     expect(new Set(slugs).size).toBe(slugs.length);

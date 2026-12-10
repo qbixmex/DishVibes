@@ -4,11 +4,11 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import type z from 'zod';
-import type { StaticDish } from '@/shared/interfaces/dish.interface';
+import type { PublicDish } from '@/shared/interfaces/dish.interface';
 import { toOrderDishSnapshot, useOrderStore } from '@/shared/stores/order-store';
 import { dishOrderSchema, type DishOrderValues } from './dish-order-schema';
 
-export const useDishOrderForm = (dish: StaticDish) => {
+export const useDishOrderForm = (dish: PublicDish) => {
   const addLine = useOrderStore((state) => state.addLine);
 
   const form = useForm<DishOrderValues>({

@@ -1,98 +1,87 @@
-import { DishesGrid } from '@/app/(public)/(home)/dishes-section/dishes-grid';
-import type { StaticDish } from '@/shared/interfaces/dish.interface';
-import { act, render, screen } from '@testing-library/react';
-import { Suspense } from 'react';
-
-const mocks = vi.hoisted(() => ({ getHomeDishes: vi.fn() }));
-
-vi.mock('@/app/(public)/(home)/actions/get-home-dishes', () => ({
-  getHomeDishes: mocks.getHomeDishes,
+const { mockFetchPublicDishCatalog } = vi.hoisted(() => ({
+  mockFetchPublicDishCatalog: vi.fn(),
 }));
 
-const pizzasCategoryId = '1a36f2cc-7610-4d82-a07d-8b66c46ebb8b';
+vi.mock('@/app/(public)/(services)', () => ({
+  fetchPublicDishCatalog: mockFetchPublicDishCatalog,
+}));
 
-const pepperoniPizza: StaticDish = {
-  id: '2a0f2e1e-344d-4ca9-8d46-bdff5cf71af3',
-  name: 'Pepperoni Pizza',
-  slug: 'pepperoni-pizza',
-  imageUrl: '/images/pepperoni-pizza.webp',
-  description: 'Pepperoni slices, mozzarella cheese and tomato sauce.',
-  price: 12,
-  featured: true,
-  categoryId: pizzasCategoryId,
-};
+import { DishesGrid } from '@/app/(public)/(home)/dishes-section/dishes-grid';
+import { dishes } from '@/shared/data/all-dishes';
+import { render, screen } from '@testing-library/react';
 
-const hawaiianPizza: StaticDish = {
-  id: '8aa3b12f-560e-4157-af53-4de19fa471a0',
-  name: 'Hawaiian Pizza',
-  slug: 'hawaiian-pizza',
-  imageUrl: '/images/hawaiian-pizza.webp',
-  description: 'Pineapple slices, ham, mozzarella cheese and tomato sauce.',
-  price: 12,
-  featured: true,
-  categoryId: pizzasCategoryId,
-};
+const categoryId = dishes[0].categoryId;
+const featuredDishes = dishes.filter((dish) => dish.featured).slice(0, 4);
+const categoryDishes = dishes
+  .filter((dish) => dish.categoryId === categoryId)
+  .slice(0, 4);
 
 describe('Test on <DishesGrid /> component', () => {
-  /**
-   * The action caches each request, so `use` always receives the same promise
-   * on every re-render. The mock has to do the same, otherwise React warns
-   * about a component suspended by an uncached promise.
-   */
-  const mockHomeDishes = (dishes: StaticDish[]) => {
-    const request = Promise.resolve(dishes);
-
-    mocks.getHomeDishes.mockReturnValue(request);
-  };
-
-  const renderComponent = async (categoryId: string | null) => {
-    await act(async () => {
-      render(
-        <Suspense fallback={<p>loading dishes</p>}>
-          <DishesGrid categoryId={categoryId} />
-        </Suspense>,
-      );
-    });
-
-    return {
-      mainHeading: screen.getByRole('heading', { name: /main dishes/i }),
-    };
-  };
-
-  test('Should request the dishes with the given category and limit', async () => {
-    mockHomeDishes([pepperoniPizza, hawaiianPizza]);
-
-    await renderComponent(pizzasCategoryId);
-
-    expect(mocks.getHomeDishes).toHaveBeenCalledWith({
-      categoryId: pizzasCategoryId,
-      limit: 4,
-    });
+  beforeEach(() => {
+    mockFetchPublicDishCatalog.mockResolvedValue(dishes);
   });
 
-  test('Should render the heading and one item per dish', async () => {
-    mockHomeDishes([pepperoniPizza, hawaiianPizza]);
+  const renderComponent = async (selectedCategoryId: string | null) => {
+    const view = await DishesGrid({ categoryId: selectedCategoryId });
 
-    const { mainHeading } = await renderComponent(null);
+    render(view);
+  };
 
-    const dishesHeadings = screen.getAllByRole('heading', { level: 3 });
+  test('Should request the active dish catalog', async () => {
+    await renderComponent(null);
 
-    expect(mainHeading).toBeVisible();
-    expect(dishesHeadings).toHaveLength(2);
-
-    const pepperoniPizzaHeading = screen.getByText('Pepperoni Pizza');
-    const hawaiianPizzaDishHeading = screen.getByText('Hawaiian Pizza');
-
-    expect(pepperoniPizzaHeading).toBeVisible();
-    expect(hawaiianPizzaDishHeading).toBeVisible();
+    expect(mockFetchPublicDishCatalog).toHaveBeenCalledTimes(1);
   });
 
-  test('Should render an empty grid when there are no dishes', async () => {
-    mockHomeDishes([]);
-    const { mainHeading } = await renderComponent(null);
-    const dishesHeadings = screen.queryAllByRole('heading', { level: 3 });
+  test('Should render the heading and one item per featured dish', async () => {
+    await renderComponent(null);
 
-    expect(mainHeading).toBeVisible();
-    expect(dishesHeadings).toHaveLength(0);
+    expect(
+      screen.getByRole('heading', { name: /main dishes/i }),
+    ).toBeVisible();
+
+    const dishHeadings = screen.getAllByRole('heading', { level: 3 });
+
+    expect(dishHeadings).toHaveLength(featuredDishes.length);
+
+    const hrefs = screen
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('href'));
+
+    for (const dish of featuredDishes) {
+      expect(hrefs).toContain(`/menu/${dish.slug}`);
+    }
+  });
+
+  test('Should ignore non-featured dishes when no category is selected', async () => {
+    await renderComponent(null);
+
+    const regularDish = dishes.find((dish) => !dish.featured);
+
+    if (!regularDish) throw new Error('No regular dish found');
+
+    expect(screen.queryByText(regularDish.name)).not.toBeInTheDocument();
+  });
+
+  test('Should only render the dishes of the selected category', async () => {
+    await renderComponent(categoryId);
+
+    const dishHeadings = screen.getAllByRole('heading', { level: 3 });
+
+    expect(dishHeadings).toHaveLength(categoryDishes.length);
+
+    const hrefs = screen
+      .getAllByRole('link')
+      .map((link) => link.getAttribute('href'));
+
+    for (const dish of categoryDishes) {
+      expect(hrefs).toContain(`/menu/${dish.slug}`);
+    }
+  });
+
+  test('Should render an empty grid when the category has no dishes', async () => {
+    await renderComponent('unknown-category');
+
+    expect(screen.queryAllByRole('heading', { level: 3 })).toHaveLength(0);
   });
 });

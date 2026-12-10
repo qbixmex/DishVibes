@@ -8,6 +8,7 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty';
 import { resolveDishesPerPage } from '@/shared/constants/dish';
+import type { DishWithCategory } from '@/shared/interfaces/dish.interface';
 import { fetchCategoryDishesAction, fetchDishesAction } from '../(actions)';
 import { DishesTableContent } from './dishes-table-content';
 import styles from './dishes-table.module.css';
@@ -19,6 +20,11 @@ type Props = Readonly<{
   featured: string;
   perPage: string;
 }>;
+
+const dishesKey = (dishes: DishWithCategory[]): string =>
+  dishes
+    .map((dish) => `${dish.id}:${dish.featured}:${dish.isActive}`)
+    .join('|');
 
 const NoDishes: FC = () => (
   <Empty className={styles.empty}>
@@ -57,7 +63,7 @@ export const DishesTable: FC<Props> = async ({
 
     return (
       <DishesTableContent
-        key={`category-${category}-${dishes.map((dish) => dish.id).join('|')}`}
+        key={`category-${category}-${dishesKey(dishes)}`}
         dishes={dishes}
         pagination={null}
         total={dishes.length}
@@ -102,9 +108,9 @@ export const DishesTable: FC<Props> = async ({
 
   return (
     <DishesTableContent
-      key={`all-${query}-${currentPage}-${category}-${featured}-${dishes
-        .map((dish) => dish.id)
-        .join('|')}`}
+      key={`all-${query}-${currentPage}-${category}-${featured}-${dishesKey(
+        dishes,
+      )}`}
       dishes={dishes}
       pagination={pagination}
       total={total ?? 0}

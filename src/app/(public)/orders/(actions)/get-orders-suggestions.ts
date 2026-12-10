@@ -1,8 +1,11 @@
-'use server';
-
-import { sleep } from "@/lib/utils";
-import { drinks } from "@/shared/data/drinks";
+import {
+  fetchPublicCategories,
+  fetchPublicDishCatalog,
+} from '@/app/(public)/(services)';
 import type { OrderDishSnapshot } from "@/shared/interfaces/order.interface";
+
+const DRINKS_CATEGORY_SLUG = 'drinks';
+const SUGGESTIONS_LIMIT = 3;
 
 type ResponseAction = Readonly<{
   success: boolean;
@@ -11,7 +14,16 @@ type ResponseAction = Readonly<{
 }>;
 
 export const getOrderSuggestions = async (): Promise<ResponseAction> => {
-  await sleep(1);
+  const [categories, catalog] = await Promise.all([
+    fetchPublicCategories(),
+    fetchPublicDishCatalog(),
+  ]);
+  const drinksCategory = categories.find(
+    (category) => category.slug === DRINKS_CATEGORY_SLUG,
+  );
+  const drinks = drinksCategory
+    ? catalog.filter((dish) => dish.categoryId === drinksCategory.id)
+    : [];
 
   if (drinks.length === 0) {
     return {
@@ -21,7 +33,7 @@ export const getOrderSuggestions = async (): Promise<ResponseAction> => {
     };
   }
 
-  const suggestions = drinks.slice(0, 3).map((drink) => ({
+  const suggestions = drinks.slice(0, SUGGESTIONS_LIMIT).map((drink) => ({
     id: drink.id,
     name: drink.name,
     slug: drink.slug,
