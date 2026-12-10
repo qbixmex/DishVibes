@@ -29,8 +29,8 @@ vi.mock('@/app/admin/users/(components)/delete-user', () => ({
   DeleteUser: () => <span data-testid="delete-user" />,
 }));
 
-vi.mock('@/shared/components/active-switch', () => ({
-  ActiveSwitch: () => <span data-testid="active-switch" />,
+vi.mock('@/shared/components/toggle-switch', () => ({
+  ToggleSwitch: () => <span data-testid="toggle-switch" />,
 }));
 
 vi.mock('@/shared/components/pagination', () => ({
@@ -99,7 +99,7 @@ describe('Tests on UsersTable', () => {
     expect(screen.getAllByTestId('show-profile')).toHaveLength(2);
     expect(screen.getAllByTestId('edit-user')).toHaveLength(2);
     expect(screen.getAllByTestId('delete-user')).toHaveLength(2);
-    expect(screen.getAllByTestId('active-switch')).toHaveLength(2);
+    expect(screen.getAllByTestId('toggle-switch')).toHaveLength(2);
   });
 
   test('Should show the summary and the per-page selector', async () => {

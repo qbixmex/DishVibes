@@ -20,6 +20,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Badge } from '@/components/ui/badge';
+import { ToggleSwitch } from '@/shared/components/toggle-switch';
 import {
   Table,
   TableBody,
@@ -33,6 +34,10 @@ import { ADMIN_ROUTES } from '@/shared/constants/admin.routes';
 import type { DishWithCategory } from '@/shared/interfaces/dish.interface';
 import type { Pagination as PaginationData } from '@/shared/interfaces/pagination.interface';
 import { formatCurrency } from '@/lib/utils';
+import {
+  updateDishActiveStateAction,
+  updateDishFeaturedStateAction,
+} from '../(actions)';
 import { DeleteDish } from './delete-dish';
 import { DishesPerPage } from './dishes-per-page';
 import { EditDish } from './edit-dish';
@@ -86,16 +91,22 @@ const DishCells: FC<DishCellsProps> = ({ dish, orderHandle }) => {
       <TableCell className={styles.desktopOnly}>
         {dish.category.name}
       </TableCell>
-      <TableCell>{formatCurrency(dish.price)}</TableCell>
+      <TableCell className={styles.tabletOnly}>{formatCurrency(dish.price)}</TableCell>
       <TableCell className={styles.tabletOnly}>
-        <Badge variant={dish.featured ? 'default' : 'outline'}>
-          {dish.featured ? 'featured' : 'regular'}
-        </Badge>
+        <ToggleSwitch
+          resource={{ id: dish.id, state: dish.featured }}
+          updateResourceStateAction={updateDishFeaturedStateAction}
+          label={`Toggle featured for ${dish.name}`}
+          errorMessage={`The featured state of ${dish.name} could not be updated`}
+        />
       </TableCell>
-      <TableCell className={styles.desktopOnly}>
-        <Badge variant={dish.isActive ? 'default' : 'secondary'}>
-          {dish.isActive ? 'active' : 'inactive'}
-        </Badge>
+      <TableCell className={styles.tabletOnly}>
+        <ToggleSwitch
+          resource={{ id: dish.id, state: dish.isActive }}
+          updateResourceStateAction={updateDishActiveStateAction}
+          label={`Toggle active for ${dish.name}`}
+          errorMessage={`The active state of ${dish.name} could not be updated`}
+        />
       </TableCell>
       <TableCell className={styles.desktopOnly}>
         {dish.aliases.length === 0 ? (
@@ -215,7 +226,7 @@ export const DishesTableContent: FC<Props> = ({
   const summary =
     total === 1
       ? 'Showing 1 of 1 dish'
-      : `Showing ${start}–${end} of ${total} dishes`;
+      : `Showing ${start}-${end} of ${total} dishes`;
 
   return (
     <div className={styles.wrapper}>
@@ -238,9 +249,9 @@ export const DishesTableContent: FC<Props> = ({
                 </TableHead>
                 <TableHead>Dish</TableHead>
                 <TableHead className={styles.desktopOnly}>Category</TableHead>
-                <TableHead className="w-[100px]">Price</TableHead>
+                <TableHead className={styles.tabletOnly}>Price</TableHead>
                 <TableHead className={styles.tabletOnly}>Featured</TableHead>
-                <TableHead className={styles.desktopOnly}>Active</TableHead>
+                <TableHead className={styles.tabletOnly}>Active</TableHead>
                 <TableHead className={styles.desktopOnly}>Aliases</TableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
