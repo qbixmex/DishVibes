@@ -5,14 +5,14 @@ import { FormProvider } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { formatCurrency } from '@/lib/utils';
-import type { StaticDish } from '@/shared/interfaces/dish.interface';
+import type { PublicDish } from '@/shared/interfaces/dish.interface';
 import { useDishOrderForm } from './use-dish-order-form';
 import { DishQuantity } from './form-fields/dish-quantity';
 import { SpecialInstructions } from './form-fields/special-instructions';
 import styles from './styles.module.css';
 
 type Props = Readonly<{
-  dish: StaticDish;
+  dish: PublicDish;
 }>;
 
 export const DishOrderForm: FC<Props> = ({ dish }) => {

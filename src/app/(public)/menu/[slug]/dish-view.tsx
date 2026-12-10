@@ -4,7 +4,6 @@ import { getDishBySlug } from './(actions)/get-dish-by-slug';
 import { fetchPublicCategories } from '../../(services)';
 import { getCategoryName } from '@/lib/categories';
 import { DishDetails } from './dish-details';
-import type { StaticDish } from '@/shared/interfaces/dish.interface';
 
 type Props = Readonly<{
   params: Promise<{
@@ -19,11 +18,12 @@ export const DishView: FC<Props> = async ({ params }) => {
     fetchPublicCategories(),
   ]);
 
-  if (!result.success) {
+  const dish = result.dish;
+
+  if (!result.success || !dish) {
     notFound();
   }
 
-  const dish = result.dish as StaticDish;
   const categoryName = getCategoryName(categories, dish.categoryId) || null;
 
   return (

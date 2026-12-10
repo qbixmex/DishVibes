@@ -1,16 +1,15 @@
-import { act } from 'react';
 import { DishesSection } from '@/app/(public)/(home)/dishes-section';
 import { categories, firstCategoryId } from '@/tests/fixtures/categories';
 import { render, screen } from '@testing-library/react';
 
-vi.mock('next/dynamic', () => ({
-  default: () => (props: { categoryId: string | null }) => (
-    <div data-testid="dishes-grid">category:{String(props.categoryId)}</div>
-  ),
-}));
-
 vi.mock('@/app/(public)/(home)/dishes-section/categories-selector', () => ({
   CategoriesSelector: () => <div data-testid="categories-selector" />,
+}));
+
+vi.mock('@/app/(public)/(home)/dishes-section/dishes-grid', () => ({
+  DishesGrid: (props: { categoryId: string | null }) => (
+    <div data-testid="dishes-grid">category:{String(props.categoryId)}</div>
+  ),
 }));
 
 const pizza = categories.find((category) => category.slug === 'pizza');
@@ -19,14 +18,12 @@ if (!pizza) throw new Error('Category [Pizza] not found');
 
 describe('Test on <DishesSection /> component', () => {
   const renderSection = async (category?: string) => {
-    await act(async () => {
-      render(
-        <DishesSection
-          categories={categories}
-          searchParams={Promise.resolve({ category })}
-        />,
-      );
+    const view = await DishesSection({
+      categories,
+      searchParams: Promise.resolve({ category }),
     });
+
+    render(view);
   };
 
   test('Should render the categories selector and the dishes grid', async () => {
