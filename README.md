@@ -230,6 +230,8 @@ The admin dishes CRUD (`/admin/dishes`) is backed by Prisma:
   `dish-vibes/dishes`.
 - Server actions invalidate the `admin-dishes` and `admin-dish-<id>` cache tags
   after every mutation.
+- The list exposes inline switches to toggle `featured` and `isActive` without
+  opening the edit form; both reuse the same cache invalidation.
 - The shared dish type is split into the Prisma `Dish` and the public
   `PublicDish` projection. `StaticDish` remains as an alias used by the seed
   fixtures.
