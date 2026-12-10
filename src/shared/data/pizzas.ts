@@ -1,5 +1,5 @@
 import type { StaticDish } from "../interfaces/dish.interface";
-// Category ids come from `prisma/seed.ts`; dishes move to the database later.
+// Seed fixtures consumed by `prisma/seed.ts`; category ids match the seeded categories.
 const categoryId = '4fbe4d4d';
 
 export const pizzas: StaticDish[] = [

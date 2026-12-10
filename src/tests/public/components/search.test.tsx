@@ -22,7 +22,7 @@ const categoryByName = (name: string) => {
 const renderComponent = () => {
   const user = userEvent.setup();
 
-  render(<SearchDishClient categories={categories} />);
+  render(<SearchDishClient categories={categories} dishes={dishes} />);
 
   return {
     user,
@@ -79,7 +79,7 @@ describe('Test on <SearchDish /> component', () => {
 
     await user.type(input, 'pizza');
 
-    const results = searchDishes(categories, 'pizza').dishes.slice(
+    const results = searchDishes(categories, dishes, 'pizza').dishes.slice(
       0,
       SEARCH_RESULT_LIMIT,
     );
@@ -102,7 +102,7 @@ describe('Test on <SearchDish /> component', () => {
 
     expect(options.length).toBeGreaterThan(0);
     expect(
-      searchDishes(categories, 'hamburguer').dishes.every(
+      searchDishes(categories, dishes, 'hamburguer').dishes.every(
         (dish) => dish.categoryId === burgers.id,
       ),
     ).toBe(true);
@@ -145,7 +145,7 @@ describe('Test on <SearchDish /> component', () => {
 
     await user.type(input, 'pizza');
 
-    const results = searchDishes(categories, 'pizza').dishes.slice(
+    const results = searchDishes(categories, dishes, 'pizza').dishes.slice(
       0,
       SEARCH_RESULT_LIMIT,
     );
@@ -177,7 +177,7 @@ describe('Test on <SearchDish /> component', () => {
     await user.type(input, 'pizza');
     await user.keyboard('{ArrowDown}{Enter}');
 
-    const [firstResult] = searchDishes(categories, 'pizza').dishes;
+    const [firstResult] = searchDishes(categories, dishes, 'pizza').dishes;
 
     expect(mocks.push).toHaveBeenCalledWith(`/menu/${firstResult.slug}`);
     await waitFor(() =>

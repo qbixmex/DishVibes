@@ -1,23 +1,22 @@
-'use server';
-
-import { fetchPublicCategories } from "../../(services)";
-import { dishes } from "@/shared/data/all-dishes";
+import {
+  fetchPublicCategories,
+  fetchPublicDishCatalog,
+} from "../../(services)";
 import { isFeaturedCategory, resolveCategory } from "@/lib/categories";
-import type { StaticDish } from "@/shared/interfaces/dish.interface";
+import type { PublicDish } from "@/shared/interfaces/dish.interface";
 import { searchDishes } from "@/lib/dish-search";
-import { sleep } from '../../../../lib/utils';
 
 type ResponseAction = Promise<{
   success: boolean;
   error: null | string;
-  dishes: StaticDish[];
+  dishes: PublicDish[];
   pagination: null | {
     currentPage: number;
     totalPages: number;
   }
 }>;
 
-const shuffle = (items: StaticDish[]): StaticDish[] => {
+const shuffle = (items: PublicDish[]): PublicDish[] => {
   const shuffled = [...items];
 
   for (let index = shuffled.length - 1; index > 0; index -= 1) {
@@ -32,7 +31,7 @@ const shuffle = (items: StaticDish[]): StaticDish[] => {
   return shuffled;
 };
 
-const orderDishes = (items: StaticDish[], randomize: boolean): StaticDish[] => {
+const orderDishes = (items: PublicDish[], randomize: boolean): PublicDish[] => {
   const featuredDishes = items.filter((dish) => dish.featured);
   const regularDishes = items.filter((dish) => !dish.featured);
 
@@ -62,11 +61,13 @@ export const getDishesAction = async ({
   page?: number,
   take?: number;
 }): ResponseAction => {
-  await sleep(1);
   const requestedPage = toPositiveInteger(page, 1);
   const pageSize = toPositiveInteger(take, 4);
   const searchTerm = search?.trim() ?? '';
-  const categories = await fetchPublicCategories();
+  const [categories, catalog] = await Promise.all([
+    fetchPublicCategories(),
+    fetchPublicDishCatalog(),
+  ]);
   const resolvedCategory = resolveCategory(categories, category);
 
   if (category && !resolvedCategory) {
@@ -78,7 +79,7 @@ export const getDishesAction = async ({
     };
   }
 
-  const belongsToCategory = (dish: StaticDish): boolean => {
+  const belongsToCategory = (dish: PublicDish): boolean => {
     if (!resolvedCategory) return true;
     if (isFeaturedCategory(resolvedCategory)) return dish.featured;
 
@@ -86,8 +87,8 @@ export const getDishesAction = async ({
   };
 
   const filteredDishes = searchTerm
-    ? searchDishes(categories, searchTerm).dishes.filter(belongsToCategory)
-    : dishes.filter(belongsToCategory);
+    ? searchDishes(categories, catalog, searchTerm).dishes.filter(belongsToCategory)
+    : catalog.filter(belongsToCategory);
 
   if (filteredDishes.length === 0) {
     return {

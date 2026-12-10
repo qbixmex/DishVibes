@@ -50,7 +50,7 @@ describe('Test on dish search helpers', () => {
 
   describe('searchDishes()', () => {
     test('Should return the featured dishes for an empty term', () => {
-      const result = searchDishes(categories, '');
+      const result = searchDishes(categories, dishes, '');
       const featured = dishes.filter((dish) => dish.featured);
 
       expect(result.isPopular).toBe(true);
@@ -60,7 +60,7 @@ describe('Test on dish search helpers', () => {
     });
 
     test('Should return every dish of a matched category', () => {
-      const result = searchDishes(categories, 'pizza');
+      const result = searchDishes(categories, dishes, 'pizza');
       const pizza = categoryById(result.category?.id ?? '');
 
       expect(result.category?.slug).toBe('pizza');
@@ -72,7 +72,7 @@ describe('Test on dish search helpers', () => {
     });
 
     test('Should match the dish name when no category is resolved', () => {
-      const result = searchDishes(categories, 'cheese');
+      const result = searchDishes(categories, dishes, 'cheese');
 
       expect(result.category).toBeNull();
       expect(result.dishes.length).toBeGreaterThan(0);
@@ -85,28 +85,28 @@ describe('Test on dish search helpers', () => {
     });
 
     test('Should rank name matches before category-only matches', () => {
-      const result = searchDishes(categories, 'chicken');
+      const result = searchDishes(categories, dishes, 'chicken');
 
       expect(result.dishes.length).toBeGreaterThan(0);
       expect(normalizeSearchText(result.dishes[0].name)).toContain('chicken');
     });
 
     test('Should ignore accents and case', () => {
-      const result = searchDishes(categories, 'HAMBURGUESA');
+      const result = searchDishes(categories, dishes, 'HAMBURGUESA');
 
       expect(result.category?.slug).toBe('burgers');
       expect(result.dishes.length).toBeGreaterThan(0);
     });
 
     test('Should encode the term in the text search link', () => {
-      const result = searchDishes(categories, 'chicago style');
+      const result = searchDishes(categories, dishes, 'chicago style');
 
       expect(result.category).toBeNull();
       expect(result.seeAllHref).toBe('/menu?search=chicago%20style');
     });
 
     test('Should return no matches and no link for an unknown term', () => {
-      const result = searchDishes(categories, 'zzzzzz');
+      const result = searchDishes(categories, dishes, 'zzzzzz');
 
       expect(result.dishes).toEqual([]);
       expect(result.total).toBe(0);
@@ -114,7 +114,7 @@ describe('Test on dish search helpers', () => {
     });
 
     test('Should map the featured category to its slug', () => {
-      const result = searchDishes(categories, 'featured');
+      const result = searchDishes(categories, dishes, 'featured');
 
       expect(result.category?.id).toBe(firstCategoryId);
       expect(result.seeAllHref).toBe('/menu?category=featured');

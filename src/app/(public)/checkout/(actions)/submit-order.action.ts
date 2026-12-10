@@ -1,9 +1,9 @@
 'use server';
 
-import { calculateOrderTotals, sleep } from '@/lib/utils';
+import { calculateOrderTotals } from '@/lib/utils';
 import { MAX_QUANTITY, MIN_QUANTITY } from '@/shared/constants/order';
-import { dishes } from '@/shared/data/all-dishes';
 import type { OrderTotals } from '@/shared/interfaces/order.interface';
+import { findPublicDishesByIds } from '@/app/(public)/(services)/dishes.repository';
 import { checkoutSchema, type CheckoutValues } from '../(components)/checkout-schema';
 
 export type SubmitOrderLine = {
@@ -39,8 +39,6 @@ const createOrderNumber = (): string => {
 export const submitOrderAction = async (
   input: SubmitOrderInput,
 ): Promise<SubmitOrderResult> => {
-  await sleep(1);
-
   const validation = checkoutSchema.safeParse(input.customer);
 
   if (!validation.success) {
@@ -51,7 +49,13 @@ export const submitOrderAction = async (
     return failure('Your order is empty');
   }
 
-  // Prices always come from the menu data, never from the client.
+  // Prices always come from the database, never from the client.
+  const menuDishes = await findPublicDishesByIds(
+    input.lines.map((line) => line.dishId),
+  );
+  const priceById = new Map(
+    menuDishes.map((dish) => [dish.id, dish.price] as const),
+  );
   let subtotal = 0;
 
   for (const line of input.lines) {
@@ -63,13 +67,13 @@ export const submitOrderAction = async (
       return failure('One of the order lines has an invalid quantity');
     }
 
-    const dish = dishes.find((item) => item.id === line.dishId);
+    const price = priceById.get(line.dishId);
 
-    if (!dish) {
+    if (price === undefined) {
       return failure('One of the dishes in your order is no longer available');
     }
 
-    subtotal += dish.price * line.quantity;
+    subtotal += price * line.quantity;
   }
 
   const totals = calculateOrderTotals(subtotal, input.promoCode);

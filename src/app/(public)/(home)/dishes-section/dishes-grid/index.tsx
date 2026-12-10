@@ -1,14 +1,17 @@
-'use client';
-
-import { use, type FC } from 'react';
+import type { FC } from 'react';
 import { DishItem } from '../../../(components)/dish-item';
-import { getHomeDishes } from '../../actions/get-home-dishes';
+import { fetchPublicDishCatalog } from '../../../(services)';
 import styles from './styles.module.css';
 
 type Props = Readonly<{ categoryId: string | null; }>;
 
-export const DishesGrid: FC<Props> = ({ categoryId }) => {
-  const dishes = use(getHomeDishes({ categoryId, limit: 4 }));
+export const DishesGrid: FC<Props> = async ({ categoryId }) => {
+  const catalog = await fetchPublicDishCatalog();
+  const dishes = (
+    categoryId === null
+      ? catalog.filter((dish) => dish.featured)
+      : catalog.filter((dish) => dish.categoryId === categoryId)
+  ).slice(0, 4);
 
   return (
     <div>

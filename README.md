@@ -231,4 +231,24 @@ The admin dishes CRUD (`/admin/dishes`) is backed by Prisma:
 - Server actions invalidate the `admin-dishes` and `admin-dish-<id>` cache tags
   after every mutation.
 - The shared dish type is split into the Prisma `Dish` and the public
-  `StaticDish`; the public pages still read `src/shared/data/*`.
+  `PublicDish` projection. `StaticDish` remains as an alias used by the seed
+  fixtures.
+
+## Public dishes
+
+The public pages read dishes from Prisma through
+`src/app/(public)/(services)/dishes.repository.ts` and the cached wrappers in
+`src/app/(public)/(services)/fetch-public-dishes.ts`:
+
+- `findPublicDishCatalog()` returns every active dish ordered by category and
+  dish `sortOrder`. The homepage, menu and search panel share the cached
+  catalog, so the search stays client-side over a single cached read.
+- `findPublicDishBySlug()` and `findPublicDishSlugs()` back the dish detail
+  page and its `generateStaticParams`; inactive dishes are not exposed.
+- `findPublicDishesByIds()` is used by the checkout action to re-price the
+  order from the current database prices and to reject unavailable dishes.
+- The read wrappers are cached with `'use cache'`, `cacheLife('max')` and both
+  the `admin-dishes` and `admin-categories` tags, so admin dish and category
+  mutations refresh the public lists.
+- `src/shared/data/*` is now only seed and test fixture input; no public page
+  imports it.

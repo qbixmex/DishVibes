@@ -1,11 +1,19 @@
+const { mockFetchPublicCategories, mockFetchPublicDishCatalog } = vi.hoisted(
+  () => ({
+    mockFetchPublicCategories: vi.fn(),
+    mockFetchPublicDishCatalog: vi.fn(),
+  }),
+);
+
+vi.mock('@/app/(public)/(services)', () => ({
+  fetchPublicCategories: mockFetchPublicCategories,
+  fetchPublicDishCatalog: mockFetchPublicDishCatalog,
+}));
+
 import { getOrderSuggestions } from '@/app/(public)/orders/(actions)/get-orders-suggestions';
+import { dishes } from '@/shared/data/all-dishes';
 import { drinks } from '@/shared/data/drinks';
-
-vi.mock('@/lib/utils', async () => {
-  const actual = await vi.importActual<Record<string, unknown>>('@/lib/utils');
-
-  return { ...actual, sleep: vi.fn().mockResolvedValue(undefined) };
-});
+import { categories } from '@/tests/fixtures/categories';
 
 const expectedSuggestions = drinks.slice(0, 3).map((drink) => ({
   id: drink.id,
@@ -17,6 +25,11 @@ const expectedSuggestions = drinks.slice(0, 3).map((drink) => ({
 }));
 
 describe('Test on getOrderSuggestions() action', () => {
+  beforeEach(() => {
+    mockFetchPublicCategories.mockResolvedValue(categories);
+    mockFetchPublicDishCatalog.mockResolvedValue(dishes);
+  });
+
   test('Should return the first three drinks as suggestions', async () => {
     const result = await getOrderSuggestions();
 
@@ -42,6 +55,20 @@ describe('Test on getOrderSuggestions() action', () => {
       imageUrl: drinks[0].imageUrl,
       description: drinks[0].description,
       price: drinks[0].price,
+    });
+  });
+
+  test('Should fail when the drinks category has no dishes', async () => {
+    mockFetchPublicDishCatalog.mockResolvedValue(
+      dishes.filter((dish) => !drinks.some((drink) => drink.id === dish.id)),
+    );
+
+    const result = await getOrderSuggestions();
+
+    expect(result).toEqual({
+      success: false,
+      errors: 'There were no drinks available',
+      suggestions: [],
     });
   });
 });
