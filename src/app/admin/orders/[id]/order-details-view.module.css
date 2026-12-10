@@ -1,0 +1,137 @@
+@reference "#globals";
+
+.page {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  padding: --spacing(4);
+
+  @variant lg {
+    padding: --spacing(6);
+  }
+}
+
+.card {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: --spacing(2);
+  font-size: var(--text-2xl);
+  line-height: var(--text-2xl--line-height);
+  font-weight: 700;
+}
+
+.orderNumber {
+  font-family: var(--font-mono);
+  font-size: var(--text-xl);
+  color: var(--color-muted-foreground);
+}
+
+.headerActions {
+  display: flex;
+  gap: --spacing(3);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: --spacing(8);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: --spacing(3);
+}
+
+.sectionHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: --spacing(3);
+}
+
+.sectionTitle {
+  font-size: var(--text-lg);
+  line-height: var(--text-lg--line-height);
+  font-weight: 600;
+}
+
+.label {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tableWrapper {
+  overflow-x: auto;
+}
+
+.nameCell {
+  display: flex;
+  flex-direction: column;
+  gap: --spacing(0.5);
+}
+
+.name {
+  font-weight: 600;
+}
+
+.dishLink {
+  font-weight: 600;
+  text-underline-offset: 3px;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    border-radius: var(--radius-sm);
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+}
+
+.instructions {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  color: var(--color-muted-foreground);
+}
+
+.totals {
+  display: flex;
+  flex-direction: column;
+  gap: --spacing(2);
+  max-width: --spacing(96);
+}
+
+.totalRow {
+  display: flex;
+  justify-content: space-between;
+  gap: --spacing(6);
+  font-size: var(--text-sm);
+}
+
+.grandTotalRow {
+  display: flex;
+  justify-content: space-between;
+  gap: --spacing(6);
+  padding-top: --spacing(3);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-base);
+  font-weight: 700;
+}
+
+.timestamps {
+  display: flex;
+  flex-direction: column;
+  gap: --spacing(1);
+  font-size: var(--text-xs);
+  color: var(--color-muted-foreground);
+}

@@ -1,9 +1,16 @@
 'use server';
 
+import { updateTag } from 'next/cache';
 import { calculateOrderTotals } from '@/lib/utils';
-import { MAX_QUANTITY, MIN_QUANTITY } from '@/shared/constants/order';
+import {
+  MAX_QUANTITY,
+  MIN_QUANTITY,
+  PROMO_CODES,
+} from '@/shared/constants/order';
+import { ORDERS_CACHE_TAG } from '@/shared/constants/cache-tags';
 import type { OrderTotals } from '@/shared/interfaces/order.interface';
 import { findPublicDishesByIds } from '@/app/(public)/(services)/dishes.repository';
+import { insertOrder } from '@/app/(public)/(services)/orders.repository';
 import { checkoutSchema, type CheckoutValues } from '../(components)/checkout-schema';
 
 export type SubmitOrderLine = {
@@ -32,10 +39,6 @@ const failure = (error: string): SubmitOrderResult => ({
   totals: null,
 });
 
-const createOrderNumber = (): string => {
-  return `DV-${Date.now().toString(36).toUpperCase().slice(-6)}`;
-};
-
 export const submitOrderAction = async (
   input: SubmitOrderInput,
 ): Promise<SubmitOrderResult> => {
@@ -49,16 +52,35 @@ export const submitOrderAction = async (
     return failure('Your order is empty');
   }
 
+  const promoCode = input.promoCode?.trim().toUpperCase() || null;
+
+  if (promoCode && !(promoCode in PROMO_CODES)) {
+    return failure('That promo code is not valid');
+  }
+
   // Prices always come from the database, never from the client.
-  const menuDishes = await findPublicDishesByIds(
-    input.lines.map((line) => line.dishId),
-  );
-  const priceById = new Map(
-    menuDishes.map((dish) => [dish.id, dish.price] as const),
-  );
+  let menuDishes: Awaited<ReturnType<typeof findPublicDishesByIds>>;
+
+  try {
+    menuDishes = await findPublicDishesByIds(
+      input.lines.map((line) => line.dishId),
+    );
+  } catch {
+    return failure('Your order could not be placed. Please try again.');
+  }
+
+  const dishById = new Map(menuDishes.map((dish) => [dish.id, dish] as const));
+  const lines: {
+    dishId: string;
+    dishName: string;
+    unitPrice: number;
+    quantity: number;
+    specialInstructions: string;
+    position: number;
+  }[] = [];
   let subtotal = 0;
 
-  for (const line of input.lines) {
+  for (const [index, line] of input.lines.entries()) {
     if (
       !Number.isInteger(line.quantity) ||
       line.quantity < MIN_QUANTITY ||
@@ -67,21 +89,55 @@ export const submitOrderAction = async (
       return failure('One of the order lines has an invalid quantity');
     }
 
-    const price = priceById.get(line.dishId);
+    const dish = dishById.get(line.dishId);
 
-    if (price === undefined) {
+    if (!dish) {
       return failure('One of the dishes in your order is no longer available');
     }
 
-    subtotal += price * line.quantity;
+    subtotal += dish.price * line.quantity;
+
+    lines.push({
+      dishId: dish.id,
+      dishName: dish.name,
+      unitPrice: dish.price,
+      quantity: line.quantity,
+      specialInstructions: line.specialInstructions,
+      position: index + 1,
+    });
   }
 
-  const totals = calculateOrderTotals(subtotal, input.promoCode);
+  const totals = calculateOrderTotals(subtotal, promoCode);
 
-  return {
-    success: true,
-    error: null,
-    orderNumber: createOrderNumber(),
-    totals,
-  };
+  try {
+    const order = await insertOrder({
+      customerName: validation.data.name,
+      customerPhone: validation.data.phone,
+      customerEmail: validation.data.email || null,
+      fulfillment: validation.data.fulfillment,
+      address:
+        validation.data.fulfillment === 'delivery'
+          ? validation.data.address || null
+          : null,
+      notes: validation.data.notes || null,
+      promoCode,
+      totals,
+      lines,
+    });
+
+    try {
+      updateTag(ORDERS_CACHE_TAG);
+    } catch {
+      // Cache invalidation must never turn a persisted order into a failure.
+    }
+
+    return {
+      success: true,
+      error: null,
+      orderNumber: order.orderNumber,
+      totals,
+    };
+  } catch {
+    return failure('Your order could not be placed. Please try again.');
+  }
 };

@@ -66,6 +66,7 @@ export const findPublicDishSlugs = async (): Promise<string[]> => {
 
 export type PublicDishPriceRow = Readonly<{
   id: string;
+  name: string;
   price: number;
 }>;
 
@@ -81,11 +82,12 @@ export const findPublicDishesByIds = async (
 
   const dishes = await prisma.dish.findMany({
     where: { id: { in: ids }, isActive: true },
-    select: { id: true, price: true },
+    select: { id: true, name: true, price: true },
   });
 
   return dishes.map((dish) => ({
     id: dish.id,
+    name: dish.name,
     price: Number(dish.price),
   }));
 };
