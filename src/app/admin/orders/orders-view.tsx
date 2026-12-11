@@ -39,8 +39,9 @@ export const OrdersView: FC<Props> = async ({ searchParams }) => {
           </CardHeader>
           <CardContent className={styles.content}>
             <p className={styles.hint}>
-              Orders are created by customers at checkout. Review them, update
-              their status or delete orders created by mistake.
+              Orders are created by customers at checkout and appear here
+              automatically. Review them, update their status or delete orders
+              created by mistake.
             </p>
             <Suspense
               key={`${query}-${page}-${status}-${perPage}`}

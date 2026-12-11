@@ -1,6 +1,7 @@
 import type { FC } from "react";
 import type { Metadata } from "next";
 import { AdminProviders } from "./(components)/admin-providers";
+import { OrdersNotifications } from "./(components)/orders-notifications";
 import type { CSSProperties } from "react";
 import { AppSidebar } from "@/app/admin/(components)/admin-panel/app-sidebar";
 import { SiteHeader } from "@/app/admin/(components)/admin-panel/site-header";
@@ -16,6 +17,7 @@ type Props = Readonly<LayoutProps<"/">>;
 const AdminLayout: FC<Props> = ({ children }) => {
   return (
     <AdminProviders>
+      <OrdersNotifications />
       <SidebarProvider
         style={
           {

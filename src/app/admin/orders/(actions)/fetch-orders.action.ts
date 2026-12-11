@@ -1,10 +1,7 @@
 'use server';
 
 import { fetchOrdersCached } from '../(services)';
-import type {
-  OrderSummary,
-  ResponseFetchAction,
-} from '../(services)/fetch-orders-cached';
+import type { OrderSummary } from '../(services)/fetch-orders-cached';
 
 type Options = Readonly<{
   page?: number;
@@ -13,7 +10,16 @@ type Options = Readonly<{
   status?: string;
 }>;
 
-export type { OrderSummary, ResponseFetchAction };
+type CachedResponse = Awaited<ReturnType<typeof fetchOrdersCached>>;
+
+export type ResponseFetchAction = Promise<
+  CachedResponse & {
+    /** Timestamp of this call, used to detect recently created rows. */
+    renderedAt: number;
+  }
+>;
+
+export type { OrderSummary };
 
 /**
  * TODO: add the admin session guard once authentication is available.
@@ -22,6 +28,10 @@ export const fetchOrdersAction = async (
   options?: Options,
 ): ResponseFetchAction => {
   const { searchTerm, status, page, take } = options ?? {};
+  const result = await fetchOrdersCached({ searchTerm, status, page, take });
 
-  return fetchOrdersCached({ searchTerm, status, page, take });
+  return {
+    ...result,
+    renderedAt: Date.now(),
+  };
 };

@@ -2,14 +2,26 @@ const {
   mockFindPublicDishesByIds,
   mockInsertOrder,
   mockUpdateTag,
+  mockAfter,
+  mockNotifyNewOrder,
 } = vi.hoisted(() => ({
   mockFindPublicDishesByIds: vi.fn(),
   mockInsertOrder: vi.fn(),
   mockUpdateTag: vi.fn(),
+  mockAfter: vi.fn(),
+  mockNotifyNewOrder: vi.fn(),
 }));
 
 vi.mock('next/cache', () => ({
   updateTag: mockUpdateTag,
+}));
+
+vi.mock('next/server', () => ({
+  after: mockAfter,
+}));
+
+vi.mock('@/lib/notify-new-order', () => ({
+  notifyNewOrder: mockNotifyNewOrder,
 }));
 
 vi.mock('@/app/(public)/(services)/dishes.repository', () => ({
@@ -67,6 +79,8 @@ describe('Tests on the submitOrderAction() server action', () => {
       id: 'order_test_0001',
       orderNumber: 'DV-ABC123',
     });
+    mockAfter.mockImplementation((callback: () => unknown) => callback());
+    mockNotifyNewOrder.mockResolvedValue(undefined);
   });
 
   test('Should persist a valid order and return its number', async () => {
@@ -100,6 +114,10 @@ describe('Tests on the submitOrderAction() server action', () => {
       ],
     });
     expect(mockUpdateTag).toHaveBeenCalledWith('admin-orders');
+    expect(mockNotifyNewOrder).toHaveBeenCalledWith({
+      id: 'order_test_0001',
+      orderNumber: 'DV-ABC123',
+    });
   });
 
   test('Should re-price the order from the database', async () => {

@@ -1,7 +1,9 @@
 'use server';
 
 import { updateTag } from 'next/cache';
+import { after } from 'next/server';
 import { calculateOrderTotals } from '@/lib/utils';
+import { notifyNewOrder } from '@/lib/notify-new-order';
 import {
   MAX_QUANTITY,
   MIN_QUANTITY,
@@ -129,6 +131,17 @@ export const submitOrderAction = async (
       updateTag(ORDERS_CACHE_TAG);
     } catch {
       // Cache invalidation must never turn a persisted order into a failure.
+    }
+
+    try {
+      after(() =>
+        notifyNewOrder({
+          id: order.id,
+          orderNumber: order.orderNumber,
+        }),
+      );
+    } catch {
+      // Notification scheduling must never turn a persisted order into a failure.
     }
 
     return {

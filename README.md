@@ -79,6 +79,36 @@ credentials the upload action reports that image uploads are not configured.
 
 Then install the dependencies with `bun install`.
 
+### Real-time order notifications
+
+New orders are pushed to the admin panel through
+[Pusher Channels](https://pusher.com/channels). It is a managed WebSocket service
+with a free Sandbox plan (200k messages/day, 100 concurrent connections), so the
+app does not need to host a long-running server and keeps working on Vercel.
+
+Create a free app in the Pusher dashboard and copy its App Keys into `.env`:
+
+| Variable | Description |
+| --- | --- |
+| `PUSHER_APP_ID` | App ID from the Pusher dashboard. |
+| `PUSHER_KEY` | Public key used server-side. |
+| `PUSHER_SECRET` | Private secret. Never expose it to the browser. |
+| `PUSHER_CLUSTER` | Cluster shown in the dashboard (for example `us2`). |
+| `NEXT_PUBLIC_PUSHER_KEY` | Same value as `PUSHER_KEY`, used by the browser. |
+| `NEXT_PUBLIC_PUSHER_CLUSTER` | Same value as `PUSHER_CLUSTER`. |
+
+The checkout action triggers `order:new` on the `orders` channel with
+`after()`, so a slow or unavailable Pusher never delays or fails the customer
+order. The admin layout subscribes with `pusher-js`, plays a sound, shows a
+toast and refreshes the orders table.
+
+To test it without placing a real order, open the Pusher dashboard, go to the
+Debug Console, use the Event Creator on channel `orders`, event `order:new`, and
+send `{"id":"test","orderNumber":"DV-TEST"}`.
+
+`backend/` contains an optional Socket.io alternative. It is not used by the
+frontend anymore and only makes sense if you deploy it to an always-on host.
+
 ## Docker
 
 Start PostgreSQL 18.7 in the background and wait until it is healthy:

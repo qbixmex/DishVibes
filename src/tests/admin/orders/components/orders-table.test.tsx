@@ -32,6 +32,12 @@ vi.mock('@/shared/components/pagination', () => ({
   Pagination: () => <span data-testid="pagination" />,
 }));
 
+vi.mock('@/app/admin/orders/(components)/orders-table.module.css', () => ({
+  default: {
+    newOrder: 'new-order',
+  },
+}));
+
 import { OrdersTable } from '@/app/admin/orders/(components)/orders-table';
 import { render, screen } from '@testing-library/react';
 import { ordersMock } from '../mocks/orders.mock';
@@ -45,6 +51,7 @@ const defaultResponse = {
     totalPages: 1,
   },
   total: ordersMock.length,
+  renderedAt: Date.now(),
 };
 
 const renderComponent = async (
@@ -158,6 +165,28 @@ describe('Tests on OrdersTable', () => {
     });
   });
 
+  test('Should highlight a recently created order', async () => {
+    const now = Date.now();
+    const recent = { ...ordersMock[0], createdAt: new Date(now - 1_000) };
+    const old = { ...ordersMock[1], createdAt: new Date(now - 60_000) };
+
+    mockFetchOrdersAction.mockResolvedValue({
+      ...defaultResponse,
+      orders: [recent, old],
+      total: 2,
+      renderedAt: now,
+    });
+
+    await renderComponent();
+
+    expect(screen.getByText('DV-ABC123').closest('tr')).toHaveClass(
+      'new-order',
+    );
+    expect(screen.getByText('DV-DEF456').closest('tr')).not.toHaveClass(
+      'new-order',
+    );
+  });
+
   test('Should render an empty state when there are no orders', async () => {
     mockFetchOrdersAction.mockResolvedValue({
       ...defaultResponse,
@@ -178,6 +207,7 @@ describe('Tests on OrdersTable', () => {
       orders: null,
       pagination: null,
       total: null,
+      renderedAt: Date.now(),
     });
 
     await renderComponent();

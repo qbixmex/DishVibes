@@ -14,7 +14,9 @@ import { Pagination } from '@/shared/components/pagination';
 import { ADMIN_ROUTES } from '@/shared/constants/admin.routes';
 import {
   FULFILLMENT_LABELS,
+  isNewlyCreatedOrder,
   isOrderEditable,
+  NEW_ORDER_HIGHLIGHT_MS,
 } from '@/shared/constants/order';
 import type { OrderSummary } from '@/shared/interfaces/order.interface';
 import type { Pagination as PaginationData } from '@/shared/interfaces/pagination.interface';
@@ -31,6 +33,8 @@ type Props = Readonly<{
   pagination: PaginationData | null;
   total: number;
   pageSize: number | 'all';
+  /** Server timestamp of the read, used to detect recently created rows. */
+  renderedAt: number;
 }>;
 
 export const OrdersTableContent: FC<Props> = ({
@@ -38,6 +42,7 @@ export const OrdersTableContent: FC<Props> = ({
   pagination,
   total,
   pageSize,
+  renderedAt,
 }) => {
   const currentPage = pagination?.currentPage ?? 1;
   const start =
@@ -66,7 +71,21 @@ export const OrdersTableContent: FC<Props> = ({
           </TableHeader>
           <TableBody>
             {orders.map((order) => (
-              <TableRow key={order.id}>
+              <TableRow
+                key={order.id}
+                className={
+                  isNewlyCreatedOrder(order.createdAt, renderedAt)
+                    ? styles.newOrder
+                    : undefined
+                }
+                style={
+                  isNewlyCreatedOrder(order.createdAt, renderedAt)
+                    ? {
+                        animationIterationCount: NEW_ORDER_HIGHLIGHT_MS / 1_000,
+                      }
+                    : undefined
+                }
+              >
                 <TableCell>
                   <div className={styles.nameCell}>
                     <Link

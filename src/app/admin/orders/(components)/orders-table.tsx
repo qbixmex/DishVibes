@@ -78,7 +78,12 @@ export const OrdersTable: FC<Props> = async ({
   perPage,
 }) => {
   const pageSize = resolveOrdersPerPage(perPage);
-  const { orders = [], pagination, total = 0 } = await fetchOrdersAction(
+  const {
+    orders = [],
+    pagination,
+    total = 0,
+    renderedAt = 0,
+  } = await fetchOrdersAction(
     buildOptions(query, currentPage, status, pageSize),
   );
 
@@ -95,6 +100,7 @@ export const OrdersTable: FC<Props> = async ({
       pagination={pagination}
       total={total ?? 0}
       pageSize={pageSize}
+      renderedAt={renderedAt}
     />
   );
 };

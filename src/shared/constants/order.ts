@@ -88,6 +88,33 @@ export const ORDERS_PER_PAGE_OPTIONS: readonly OrdersPerPage[] = [
   'all',
 ];
 
+/** Duration of the emerald pulse applied to a newly created order row. */
+export const NEW_ORDER_HIGHLIGHT_MS = 5_000;
+
+/** How recent an order must be to be highlighted when the table renders. */
+export const NEW_ORDER_RECENCY_WINDOW_MS = 15_000;
+
+/**
+ * Returns true when an order was created recently enough to be highlighted in
+ * the admin table. Accepts Date objects and serialized date strings.
+ */
+export const isNewlyCreatedOrder = (
+  createdAt: Date | string,
+  now: number = Date.now(),
+): boolean => {
+  const created =
+    createdAt instanceof Date
+      ? createdAt.getTime()
+      : new Date(createdAt).getTime();
+
+  if (Number.isNaN(created)) return false;
+
+  const age = now - created;
+
+  // Allow a small clock skew between the database and the app server.
+  return age >= -5_000 && age <= NEW_ORDER_RECENCY_WINDOW_MS;
+};
+
 export const resolveOrdersPerPage = (value: unknown): OrdersPerPage => {
   if (typeof value === 'number') {
     return ORDERS_PER_PAGE_OPTIONS.includes(value as OrdersPerPage)
