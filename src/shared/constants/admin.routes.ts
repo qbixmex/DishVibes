@@ -1,4 +1,5 @@
 export const ADMIN_ROUTES = {
+  ROOT: '/admin',
   DASHBOARD: '/admin/dashboard',
 
   // CATEGORIES

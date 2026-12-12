@@ -1,0 +1,91 @@
+import type {
+  OrderDetails,
+  OrderDishOption,
+  OrderSummary,
+} from '@/shared/interfaces/order.interface';
+
+export const ordersMock: OrderSummary[] = [
+  {
+    id: 'order_test_0001',
+    orderNumber: 'DV-ABC123',
+    status: 'pending',
+    customerName: 'Jane Doe',
+    customerPhone: '5551234567',
+    customerEmail: 'jane@example.com',
+    fulfillment: 'pickup',
+    address: null,
+    notes: 'Ring the bell',
+    promoCode: null,
+    subtotal: 20,
+    discount: 0,
+    tax: 1.65,
+    total: 21.65,
+    itemCount: 2,
+    createdAt: new Date('2026-12-10T12:00:00.000Z'),
+    updatedAt: new Date('2026-12-10T12:00:00.000Z'),
+  },
+  {
+    id: 'order_test_0002',
+    orderNumber: 'DV-DEF456',
+    status: 'completed',
+    customerName: 'John Smith',
+    customerPhone: '5559876543',
+    customerEmail: null,
+    fulfillment: 'delivery',
+    address: '123 Main St',
+    notes: null,
+    promoCode: 'DISH10',
+    subtotal: 30,
+    discount: 3,
+    tax: 2.23,
+    total: 29.23,
+    itemCount: 1,
+    createdAt: new Date('2026-12-09T12:00:00.000Z'),
+    updatedAt: new Date('2026-12-09T13:00:00.000Z'),
+  },
+];
+
+export const orderDetailsMock: OrderDetails = {
+  id: ordersMock[0].id,
+  orderNumber: ordersMock[0].orderNumber,
+  status: ordersMock[0].status,
+  customerName: ordersMock[0].customerName,
+  customerPhone: ordersMock[0].customerPhone,
+  customerEmail: ordersMock[0].customerEmail,
+  fulfillment: ordersMock[0].fulfillment,
+  address: ordersMock[0].address,
+  notes: ordersMock[0].notes,
+  promoCode: ordersMock[0].promoCode,
+  subtotal: ordersMock[0].subtotal,
+  discount: ordersMock[0].discount,
+  tax: ordersMock[0].tax,
+  total: ordersMock[0].total,
+  createdAt: ordersMock[0].createdAt,
+  updatedAt: ordersMock[0].updatedAt,
+  items: [
+    {
+      id: 'item_test_0001',
+      dishId: 'dish_test_0001',
+      dishName: 'Pepperoni Pizza',
+      unitPrice: 10,
+      quantity: 2,
+      specialInstructions: 'No onions',
+      position: 1,
+    },
+  ],
+};
+
+export const dishOptionsMock: OrderDishOption[] = [
+  {
+    id: 'dish_test_0001',
+    name: 'Pepperoni Pizza',
+    price: 10,
+    categoryName: 'Pizza',
+  },
+  {
+    id: 'dish_test_0002',
+    name: 'Truffle Burger',
+    price: 12.95,
+    categoryName: 'Burgers',
+  },
+];

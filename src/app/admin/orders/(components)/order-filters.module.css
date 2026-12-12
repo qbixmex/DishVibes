@@ -1,0 +1,12 @@
+@reference "#globals";
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: --spacing(2);
+
+  select {
+    min-width: --spacing(40);
+  }
+}

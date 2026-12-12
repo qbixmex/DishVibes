@@ -1,0 +1,93 @@
+@reference "#globals";
+
+.badge {
+  border-color: var(--status-border);
+  background-color: var(--status-bg);
+  color: var(--status-fg);
+  font-weight: 600;
+}
+
+.select {
+  select {
+    border-color: var(--status-border);
+    background-color: var(--status-bg);
+    color: var(--status-fg);
+    font-weight: 500;
+  }
+
+  svg {
+    color: var(--status-fg);
+  }
+}
+
+.pending {
+  --status-bg: --alpha(var(--color-amber-500) / 12%);
+  --status-border: --alpha(var(--color-amber-500) / 35%);
+  --status-fg: var(--color-amber-700);
+
+  @variant dark {
+    --status-bg: --alpha(var(--color-amber-400) / 15%);
+    --status-border: --alpha(var(--color-amber-400) / 35%);
+    --status-fg: var(--color-amber-300);
+  }
+}
+
+.confirmed {
+  --status-bg: --alpha(var(--color-purple-500) / 12%);
+  --status-border: --alpha(var(--color-purple-500) / 35%);
+  --status-fg: var(--color-purple-700);
+
+  @variant dark {
+    --status-bg: --alpha(var(--color-purple-400) / 15%);
+    --status-border: --alpha(var(--color-purple-400) / 35%);
+    --status-fg: var(--color-purple-300);
+  }
+}
+
+.preparing {
+  --status-bg: --alpha(var(--color-orange-500) / 12%);
+  --status-border: --alpha(var(--color-orange-500) / 35%);
+  --status-fg: var(--color-orange-700);
+
+  @variant dark {
+    --status-bg: --alpha(var(--color-orange-400) / 15%);
+    --status-border: --alpha(var(--color-orange-400) / 35%);
+    --status-fg: var(--color-orange-300);
+  }
+}
+
+.ready {
+  --status-bg: --alpha(var(--color-sky-500) / 12%);
+  --status-border: --alpha(var(--color-sky-500) / 35%);
+  --status-fg: var(--color-sky-700);
+
+  @variant dark {
+    --status-bg: --alpha(var(--color-sky-400) / 15%);
+    --status-border: --alpha(var(--color-sky-400) / 35%);
+    --status-fg: var(--color-sky-300);
+  }
+}
+
+.completed {
+  --status-bg: --alpha(var(--color-emerald-500) / 12%);
+  --status-border: --alpha(var(--color-emerald-500) / 35%);
+  --status-fg: var(--color-emerald-700);
+
+  @variant dark {
+    --status-bg: --alpha(var(--color-emerald-400) / 15%);
+    --status-border: --alpha(var(--color-emerald-400) / 35%);
+    --status-fg: var(--color-emerald-300);
+  }
+}
+
+.cancelled {
+  --status-bg: --alpha(var(--color-red-500) / 12%);
+  --status-border: --alpha(var(--color-red-500) / 35%);
+  --status-fg: var(--color-red-700);
+
+  @variant dark {
+    --status-bg: --alpha(var(--color-red-400) / 15%);
+    --status-border: --alpha(var(--color-red-400) / 35%);
+    --status-fg: var(--color-red-300);
+  }
+}

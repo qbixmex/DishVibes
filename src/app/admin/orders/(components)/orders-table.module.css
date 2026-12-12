@@ -1,0 +1,146 @@
+@reference "#globals";
+
+.wrapper {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+}
+
+.tableWrapper {
+  flex: 1 1 0%;
+}
+
+.tabletOnly {
+  display: none;
+
+  @variant md {
+    display: table-cell;
+  }
+}
+
+.desktopOnly {
+  display: none;
+
+  @variant lg {
+    display: table-cell;
+  }
+}
+
+.nameCell {
+  display: flex;
+  flex-direction: column;
+  gap: --spacing(0.5);
+}
+
+.name {
+  font-weight: 600;
+}
+
+.orderLink {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  text-underline-offset: 3px;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    border-radius: var(--radius-sm);
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+}
+
+.meta {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  color: var(--color-muted-foreground);
+}
+
+.statusCell {
+  min-width: --spacing(36);
+}
+
+.actions {
+  display: flex;
+  gap: --spacing(3);
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: --spacing(4);
+  margin-top: --spacing(6);
+}
+
+.summary {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  color: var(--color-muted-foreground);
+}
+
+.footerPagination {
+  display: flex;
+  justify-content: center;
+}
+
+.footerPerPage {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@variant md {
+  .footer {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: --spacing(4);
+  }
+
+  .summary {
+    justify-self: start;
+  }
+
+  .footerPerPage {
+    justify-self: end;
+  }
+}
+
+.empty {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.skeletonRow {
+  display: flex;
+  align-items: center;
+  gap: --spacing(4);
+  padding-block: --spacing(3);
+}
+
+.skeletonCell {
+  height: --spacing(5);
+  flex: 1 1 0%;
+}
+
+.newOrder {
+  --new-order-highlight: --alpha(var(--color-emerald-500) / 20%);
+
+  animation: newOrderPulse 1s ease-in-out 5;
+
+  @variant dark {
+    --new-order-highlight: --alpha(var(--color-emerald-400) / 22%);
+  }
+}
+
+@keyframes newOrderPulse {
+  0%,
+  100% {
+    background-color: transparent;
+  }
+
+  50% {
+    background-color: var(--new-order-highlight);
+  }
+}
