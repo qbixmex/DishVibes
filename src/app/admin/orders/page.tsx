@@ -1,7 +1,21 @@
-export default function OrdersPage() {
+import { Suspense } from 'react';
+import { OrdersView } from './orders-view';
+
+type Props = Readonly<{
+  searchParams: Promise<{
+    query?: string;
+    page?: string;
+    status?: string;
+    perPage?: string;
+  }>;
+}>;
+
+function OrdersPage({ searchParams }: Props) {
   return (
-    <div className="container mx-auto p-5">
-      <h1 className="text-3xl font-bold">Orders Page</h1>
-    </div>
+    <Suspense>
+      <OrdersView searchParams={searchParams} />
+    </Suspense>
   );
 }
+
+export default OrdersPage;

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { ThemeSwitcher } from "@/shared/components/theme-switcher";
@@ -14,7 +15,9 @@ export const SiteHeader = () => {
           orientation="vertical"
           className="mr-2 data-[orientation=vertical]:h-4"
         />
-        <AdminBreadcrumb />
+        <Suspense fallback={null}>
+          <AdminBreadcrumb />
+        </Suspense>
         <div className="ml-auto flex items-center gap-2">
           <SignOut />
           <ThemeSwitcher />

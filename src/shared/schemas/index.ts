@@ -23,3 +23,11 @@ export type {
   EditDishValues,
   ReorderDishesValues,
 } from './dish';
+export {
+  updateOrderSchema,
+  updateOrderStatusSchema,
+} from './order';
+export type {
+  UpdateOrderStatusValues,
+  UpdateOrderValues,
+} from './order';
