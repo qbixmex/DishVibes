@@ -14,6 +14,7 @@ const cachedResult = {
   orders: [],
   pagination: null,
   total: 0,
+  renderedAt: 1_767_000_000_000,
 };
 
 describe('Tests on fetchOrdersAction server action', () => {
@@ -22,15 +23,13 @@ describe('Tests on fetchOrdersAction server action', () => {
     mockFetchOrdersCached.mockResolvedValue(cachedResult);
   });
 
-  test('Should forward the options and add a fresh renderedAt timestamp', async () => {
-    const before = Date.now();
+  test('Should forward the options and the cached snapshot timestamp', async () => {
     const result = await fetchOrdersAction({
       searchTerm: 'jane',
       status: 'pending',
       page: 2,
       take: 25,
     });
-    const after = Date.now();
 
     expect(mockFetchOrdersCached).toHaveBeenCalledWith({
       searchTerm: 'jane',
@@ -38,8 +37,7 @@ describe('Tests on fetchOrdersAction server action', () => {
       page: 2,
       take: 25,
     });
-    expect(result).toMatchObject(cachedResult);
-    expect(result.renderedAt).toBeGreaterThanOrEqual(before);
-    expect(result.renderedAt).toBeLessThanOrEqual(after);
+    // A `Date.now()` in the action would overwrite this value.
+    expect(result).toEqual(cachedResult);
   });
 });

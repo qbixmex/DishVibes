@@ -1,7 +1,7 @@
 'use server';
 
 import { fetchOrdersCached } from '../(services)';
-import type { OrderSummary } from '../(services)/fetch-orders-cached';
+import type { OrderSummary, OrdersSnapshot } from '../(services)';
 
 type Options = Readonly<{
   page?: number;
@@ -10,14 +10,7 @@ type Options = Readonly<{
   status?: string;
 }>;
 
-type CachedResponse = Awaited<ReturnType<typeof fetchOrdersCached>>;
-
-export type ResponseFetchAction = Promise<
-  CachedResponse & {
-    /** Timestamp of this call, used to detect recently created rows. */
-    renderedAt: number;
-  }
->;
+export type ResponseFetchAction = Promise<OrdersSnapshot>;
 
 export type { OrderSummary };
 
@@ -28,10 +21,6 @@ export const fetchOrdersAction = async (
   options?: Options,
 ): ResponseFetchAction => {
   const { searchTerm, status, page, take } = options ?? {};
-  const result = await fetchOrdersCached({ searchTerm, status, page, take });
 
-  return {
-    ...result,
-    renderedAt: Date.now(),
-  };
+  return fetchOrdersCached({ searchTerm, status, page, take });
 };

@@ -4,7 +4,11 @@ export type {
   OrderSummary,
 } from './fetch-orders.api';
 export { fetchOrdersCached } from './fetch-orders-cached';
-export type { CacheInput, ResponseFetchAction } from './fetch-orders-cached';
+export type {
+  CacheInput,
+  OrdersSnapshot,
+  ResponseFetchAction,
+} from './fetch-orders-cached';
 export { fetchOrderApi } from './fetch-order.api';
 export type { FetchOrderApiResult } from './fetch-order.api';
 export { fetchOrderCached } from './fetch-order-cached';
