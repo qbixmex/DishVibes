@@ -226,7 +226,7 @@ export const DishesTableContent: FC<Props> = ({
   const summary =
     total === 1
       ? 'Showing 1 of 1 dish'
-      : `Showing ${start}-${end} of ${total} dishes`;
+      : `Showing ${start}–${end} of ${total} dishes`;
 
   return (
     <div className={styles.wrapper}>

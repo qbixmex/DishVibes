@@ -127,21 +127,21 @@ describe('Tests on the public dishes repository', () => {
     expect(mockPrisma.dish.findMany).not.toHaveBeenCalled();
   });
 
-  test('Should read the price of the requested active dishes', async () => {
+  test('Should read the name and price of the requested active dishes', async () => {
     mockPrisma.dish.findMany.mockResolvedValue([
-      { id: 'dish_0001', price: '12.95' },
-      { id: 'dish_0002', price: '14.00' },
+      { id: 'dish_0001', name: 'Pepperoni Pizza', price: '12.95' },
+      { id: 'dish_0002', name: 'Hawaiian Pizza', price: '14.00' },
     ]);
 
     const result = await findPublicDishesByIds(['dish_0001', 'dish_0002']);
 
     expect(mockPrisma.dish.findMany).toHaveBeenCalledWith({
       where: { id: { in: ['dish_0001', 'dish_0002'] }, isActive: true },
-      select: { id: true, price: true },
+      select: { id: true, name: true, price: true },
     });
     expect(result).toEqual([
-      { id: 'dish_0001', price: 12.95 },
-      { id: 'dish_0002', price: 14 },
+      { id: 'dish_0001', name: 'Pepperoni Pizza', price: 12.95 },
+      { id: 'dish_0002', name: 'Hawaiian Pizza', price: 14 },
     ]);
   });
 });

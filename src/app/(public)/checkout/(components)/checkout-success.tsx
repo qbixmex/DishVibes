@@ -18,10 +18,7 @@ export const CheckoutSuccess: FC<Props> = ({ orderNumber }) => {
       </p>
 
       <div className={styles.successActions}>
-        <Link href="/orders" className={buttonVariants({ size: 'lg' })}>
-          View your orders
-        </Link>
-        <Link href="/menu" className={styles.secondaryLink}>
+        <Link href="/menu" className={buttonVariants({ size: 'lg' })}>
           Back to the menu
         </Link>
       </div>

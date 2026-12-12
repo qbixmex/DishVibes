@@ -79,6 +79,36 @@ credentials the upload action reports that image uploads are not configured.
 
 Then install the dependencies with `bun install`.
 
+### Real-time order notifications
+
+New orders are pushed to the admin panel through
+[Pusher Channels](https://pusher.com/channels). It is a managed WebSocket service
+with a free Sandbox plan (200k messages/day, 100 concurrent connections), so the
+app does not need to host a long-running server and keeps working on Vercel.
+
+Create a free app in the Pusher dashboard and copy its App Keys into `.env`:
+
+| Variable | Description |
+| --- | --- |
+| `PUSHER_APP_ID` | App ID from the Pusher dashboard. |
+| `PUSHER_KEY` | Public key used server-side. |
+| `PUSHER_SECRET` | Private secret. Never expose it to the browser. |
+| `PUSHER_CLUSTER` | Cluster shown in the dashboard (for example `us2`). |
+| `NEXT_PUBLIC_PUSHER_KEY` | Same value as `PUSHER_KEY`, used by the browser. |
+| `NEXT_PUBLIC_PUSHER_CLUSTER` | Same value as `PUSHER_CLUSTER`. |
+
+The checkout action triggers `order:new` on the `orders` channel with
+`after()`, so a slow or unavailable Pusher never delays or fails the customer
+order. The admin layout subscribes with `pusher-js`, plays a sound, shows a
+toast and refreshes the orders table.
+
+To test it without placing a real order, open the Pusher dashboard, go to the
+Debug Console, use the Event Creator on channel `orders`, event `order:new`, and
+send `{"id":"test","orderNumber":"DV-TEST"}`.
+
+`backend/` contains an optional Socket.io alternative. It is not used by the
+frontend anymore and only makes sense if you deploy it to an always-on host.
+
 ## Docker
 
 Start PostgreSQL 18.7 in the background and wait until it is healthy:
@@ -235,6 +265,54 @@ The admin dishes CRUD (`/admin/dishes`) is backed by Prisma:
 - The shared dish type is split into the Prisma `Dish` and the public
   `PublicDish` projection. `StaticDish` remains as an alias used by the seed
   fixtures.
+
+## Public checkout
+
+The checkout is still built on the client-side order store, but placing an
+order now persists it:
+
+- `src/shared/stores/order-store.ts` keeps the cart in `localStorage` until the
+  customer presses `Place order`. Editing the cart never touches the database.
+- `src/app/(public)/checkout/(actions)/submit-order.action.ts` validates the
+  customer data, re-prices every line with the current database prices and
+  rejects unavailable dishes or quantities outside `1..20`.
+- The order is created with a unique `DV-XXXXXX` number in `pending` status,
+  together with a snapshot (`dishName`, `unitPrice`, `quantity` and
+  `specialInstructions`) of every line.
+- The action invalidates the `admin-orders` tag and the cart is cleared only
+  after the order was persisted, so a failed checkout keeps the customer cart
+  intact.
+- Promo codes are still the mocked `PROMO_CODES` in
+  `src/shared/constants/order.ts`; the `Promo Codes` CRUD is left for a future
+  iteration.
+
+## Admin orders
+
+The admin orders area (`/admin/orders`) is backed by Prisma:
+
+- `prisma/schema.prisma` defines `Order` (unique `orderNumber`, `OrderStatus`,
+  `FulfillmentType`, customer and delivery fields, Decimal totals and optional
+  promo code) and `OrderItem` (optional `dishId` plus a dish snapshot and a
+  1-based `position`). Deleting a dish keeps historical orders through
+  `onDelete: SetNull`; deleting an order cascades its lines.
+- `src/app/admin/orders/(services)/orders.repository.ts` lists orders newest
+  first with search by number/customer/phone/email and status filtering, loads
+  the details, lists the active dishes available to add and replaces the lines
+  and totals atomically when an order is edited.
+- `src/app/admin/orders/(services)/*.api.ts` validate page sizes, quantities,
+  editable statuses and active dishes. Existing lines are re-priced with the
+  current menu prices; a deleted dish keeps its original snapshot. Totals are
+  recalculated with the saved promo code and the current tax rules.
+- Orders start in `pending`. The admin can move them to `confirmed`,
+  `preparing`, `ready`, `completed` or `cancelled`; `completed` and `cancelled`
+  orders become read-only. Admins can also hard-delete an order created by
+  mistake.
+- The admin edit form can change the customer/delivery data, update quantities,
+  remove lines and add active dishes. Prices and the customer's special
+  instructions are never editable.
+- Server actions invalidate the `admin-orders` and `admin-order-<id>` cache
+  tags after every mutation, and the public checkout invalidates
+  `admin-orders` when a new order is created.
 
 ## Public dishes
 
