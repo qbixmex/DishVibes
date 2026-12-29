@@ -370,9 +370,27 @@ const main = async (): Promise<void> => {
       update: {},
       create: {
         ...user,
-        passwordHash,
       },
     });
+
+    const persisted = await prisma.user.findUnique({
+      where: { email: user.email },
+      select: { id: true },
+    });
+
+    if (persisted) {
+      await prisma.account.upsert({
+        where: { id: `cred_${persisted.id}` },
+        update: { password: passwordHash },
+        create: {
+          id: `cred_${persisted.id}`,
+          accountId: persisted.id,
+          providerId: 'credential',
+          userId: persisted.id,
+          password: passwordHash,
+        },
+      });
+    }
   }
 
   console.log(`Seeded ${users.length} users`);

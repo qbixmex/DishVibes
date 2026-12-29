@@ -9,6 +9,12 @@ const { mockPrisma } = vi.hoisted(() => ({
       update: vi.fn(),
       deleteMany: vi.fn(),
     },
+    account: {
+      create: vi.fn(),
+      findFirst: vi.fn(),
+      update: vi.fn(),
+    },
+    $transaction: vi.fn(),
   },
 }));
 
@@ -57,6 +63,10 @@ const selectedUser = expect.objectContaining({
 describe('Tests on the Prisma users repository', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockPrisma.$transaction.mockImplementation(
+      async (callback: (tx: typeof mockPrisma) => Promise<unknown>) =>
+        callback(mockPrisma),
+    );
   });
 
   test('Should return the first page of users ordered by creation date', async () => {
@@ -210,11 +220,19 @@ describe('Tests on the Prisma users repository', () => {
         username: 'avery.johnson',
         email: 'avery.johnson@dishvibes.com',
         imageUrl: null,
-        passwordHash: 'scrypt:salt:hash',
         roles: [USER_ROLES.ADMIN],
         isActive: true,
       },
       select: selectedUser,
+    });
+    expect(mockPrisma.account.create).toHaveBeenCalledWith({
+      data: {
+        id: `cred_${dbUser.id}`,
+        accountId: dbUser.id,
+        providerId: 'credential',
+        userId: dbUser.id,
+        password: 'scrypt:salt:hash',
+      },
     });
     expect(user).toEqual(dbUser);
   });

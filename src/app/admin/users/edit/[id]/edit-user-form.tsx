@@ -9,10 +9,13 @@ import { FormFields } from '../../(components)/form-fields';
 import { useEditUser } from './use-edit-user';
 import styles from '../../(components)/user-form.module.css';
 
-type Props = Readonly<{ user: User }>;
+type Props = Readonly<{
+  user: User;
+  scope?: 'admin' | 'self';
+}>;
 
-export const EditUserForm: FC<Props> = ({ user }) => {
-  const { form, onSubmit, router } = useEditUser(user);
+export const EditUserForm: FC<Props> = ({ user, scope = 'admin' }) => {
+  const { form, onSubmit, router } = useEditUser(user, scope);
 
   return (
     <FormProvider {...form}>
@@ -23,6 +26,7 @@ export const EditUserForm: FC<Props> = ({ user }) => {
       >
         <FormFields
           edit
+          scope={scope}
           persistedUserId={user.id}
           originalImageUrl={user.imageUrl ?? ''}
         />

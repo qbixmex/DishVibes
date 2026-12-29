@@ -14,12 +14,14 @@ type Props = Readonly<{
   edit?: boolean;
   persistedUserId?: string;
   originalImageUrl?: string;
+  scope?: 'admin' | 'self';
 }>;
 
 export const FormFields: FC<Props> = ({
   edit = false,
   persistedUserId,
   originalImageUrl,
+  scope = 'admin',
 }) => {
   return (
     <>
@@ -46,14 +48,16 @@ export const FormFields: FC<Props> = ({
 
       <UserPasswordsFields edit={edit} />
 
-      <div className={styles.row}>
-        <div className={styles.column}>
-          <RolesField />
+      {scope === 'admin' && (
+        <div className={styles.row}>
+          <div className={styles.column}>
+            <RolesField />
+          </div>
+          <div className={styles.column}>
+            <ActiveSwitchField />
+          </div>
         </div>
-        <div className={styles.column}>
-          <ActiveSwitchField />
-        </div>
-      </div>
+      )}
     </>
   );
 };

@@ -128,17 +128,30 @@ export type UpdateUserRecord = Partial<
   }>;
 
 export const insertUser = async (data: CreateUserRecord): Promise<User> => {
-  const user = await prisma.user.create({
-    data: {
-      name: data.name,
-      username: data.username,
-      email: normalizeEmail(data.email),
-      imageUrl: data.imageUrl || null,
-      passwordHash: data.passwordHash,
-      roles: data.roles,
-      isActive: data.isActive,
-    },
-    select: userSelect,
+  const user = await prisma.$transaction(async (tx) => {
+    const created = await tx.user.create({
+      data: {
+        name: data.name,
+        username: data.username,
+        email: normalizeEmail(data.email),
+        imageUrl: data.imageUrl || null,
+        roles: data.roles,
+        isActive: data.isActive,
+      },
+      select: userSelect,
+    });
+
+    await tx.account.create({
+      data: {
+        id: `cred_${created.id}`,
+        accountId: created.id,
+        providerId: 'credential',
+        userId: created.id,
+        password: data.passwordHash,
+      },
+    });
+
+    return created;
   });
 
   return toUser(user);
@@ -155,16 +168,48 @@ export const updateUserRecord = async (
 
   if (!existing) return null;
 
-  const user = await prisma.user.update({
-    where: { id },
-    data: {
-      ...data,
-      ...(data.email !== undefined ? { email: normalizeEmail(data.email) } : {}),
-      ...(data.imageUrl !== undefined
-        ? { imageUrl: data.imageUrl || null }
-        : {}),
-    },
-    select: userSelect,
+  const { passwordHash, ...changes } = data;
+
+  const user = await prisma.$transaction(async (tx) => {
+    const updated = await tx.user.update({
+      where: { id },
+      data: {
+        ...changes,
+        ...(changes.email !== undefined
+          ? { email: normalizeEmail(changes.email) }
+          : {}),
+        ...(changes.imageUrl !== undefined
+          ? { imageUrl: changes.imageUrl || null }
+          : {}),
+      },
+      select: userSelect,
+    });
+
+    if (passwordHash) {
+      const account = await tx.account.findFirst({
+        where: { userId: id, providerId: 'credential' },
+        select: { id: true },
+      });
+
+      if (account) {
+        await tx.account.update({
+          where: { id: account.id },
+          data: { password: passwordHash },
+        });
+      } else {
+        await tx.account.create({
+          data: {
+            id: `cred_${id}`,
+            accountId: id,
+            providerId: 'credential',
+            userId: id,
+            password: passwordHash,
+          },
+        });
+      }
+    }
+
+    return updated;
   });
 
   return toUser(user);

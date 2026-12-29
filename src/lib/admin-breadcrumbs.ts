@@ -1,4 +1,5 @@
 import { ADMIN_ROUTES } from '@/shared/constants/admin.routes';
+import { USER_ROUTES } from '@/shared/constants/user.routes';
 
 export type AdminBreadcrumbItem = {
   label: string;
@@ -52,6 +53,34 @@ const decodeSegment = (segment: string): string => {
 export const buildAdminBreadcrumbs = (
   pathname: string,
 ): AdminBreadcrumbItem[] => {
+  if (pathname === USER_ROUTES.PROFILE || pathname === `${USER_ROUTES.PROFILE}/`) {
+    return [
+      {
+        label: 'Perfil',
+        href: USER_ROUTES.PROFILE,
+        isCurrent: true,
+      },
+    ];
+  }
+
+  if (
+    pathname === USER_ROUTES.PROFILE_EDIT ||
+    pathname === `${USER_ROUTES.PROFILE_EDIT}/`
+  ) {
+    return [
+      {
+        label: 'Perfil',
+        href: USER_ROUTES.PROFILE,
+        isCurrent: false,
+      },
+      {
+        label: 'Edit',
+        href: null,
+        isCurrent: true,
+      },
+    ];
+  }
+
   const segments = pathname
     .replace(/^\/admin\/?/, '')
     .split('/')

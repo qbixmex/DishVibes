@@ -1,10 +1,24 @@
 'use client';
 
-import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { LogOut } from "lucide-react";
+import { useTransition } from 'react';
+import { useRouter } from 'next/navigation';
+import { LogOut } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { authClient } from '@/lib/auth-client';
 
 export const SignOut = () => {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+
+  const handleSignOut = () => {
+    startTransition(async () => {
+      await authClient.signOut();
+      router.push('/auth/login');
+      router.refresh();
+    });
+  };
+
   return (
     <Tooltip>
       <TooltipTrigger
@@ -13,14 +27,16 @@ export const SignOut = () => {
             variant="outline"
             size="icon"
             type="button"
-            onClick={() => console.log('clicked')}
+            aria-label="Cerrar sesión"
+            disabled={isPending}
+            onClick={handleSignOut}
           >
             <LogOut />
           </Button>
         }
       />
       <TooltipContent side="left">
-        <span>logout</span>
+        <span>Cerrar sesión</span>
       </TooltipContent>
     </Tooltip>
   );
