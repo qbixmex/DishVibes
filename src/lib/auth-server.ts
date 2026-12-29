@@ -2,9 +2,12 @@ import 'server-only';
 
 import { cache } from 'react';
 import { headers } from 'next/headers';
+import { io } from 'next/cache';
 import { auth } from '@/lib/auth';
 
 export const getServerSession = cache(async () => {
+  await io();
+
   return auth.api.getSession({
     headers: await headers(),
   });

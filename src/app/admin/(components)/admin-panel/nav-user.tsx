@@ -1,11 +1,11 @@
-"use client"
+"use client";
 
-import { useRouter } from "next/navigation"
+import { useRouter } from "next/navigation";
 import {
   Avatar,
   AvatarFallback,
   AvatarImage,
-} from "@/components/ui/avatar"
+} from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,16 +14,16 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from "@/components/ui/dropdown-menu";
 import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
-} from "@/components/ui/sidebar"
-import { EllipsisVerticalIcon, CircleUserRoundIcon, LogOutIcon } from "lucide-react"
-import { authClient } from "@/lib/auth-client"
-import { USER_ROUTES } from "@/shared/constants/user.routes"
+} from "@/components/ui/sidebar";
+import { EllipsisVerticalIcon, CircleUserRoundIcon, LogOutIcon } from "lucide-react";
+import { authClient } from "@/lib/auth-client";
+import { USER_ROUTES } from "@/shared/constants/user.routes";
 
 export function NavUser({
   user,
@@ -36,23 +36,23 @@ export function NavUser({
   }
   isAdmin?: boolean
 }) {
-  const { isMobile } = useSidebar()
-  const router = useRouter()
+  const { isMobile } = useSidebar();
+  const router = useRouter();
 
   const initials = user.name
     .split(" ")
     .map((part) => part[0])
     .slice(0, 2)
     .join("")
-    .toUpperCase()
+    .toUpperCase();
 
   const handleSignOut = async () => {
-    await authClient.signOut()
-    router.push("/auth/login")
-    router.refresh()
-  }
+    await authClient.signOut();
+    router.push("/auth/login");
+    router.refresh();
+  };
 
-  const profileHref = USER_ROUTES.PROFILE
+  const profileHref = USER_ROUTES.PROFILE;
 
   return (
     <SidebarMenu>
@@ -63,8 +63,11 @@ export function NavUser({
               <SidebarMenuButton size="lg" className="aria-expanded:bg-muted" />
             }
           >
-            <Avatar className="size-8 rounded-lg grayscale">
-              <AvatarImage src={user.avatar ?? undefined} alt={user.name} />
+            <Avatar className="size-8 rounded-lg">
+              <AvatarImage
+                src={user.avatar ?? undefined}
+                alt={user.name}
+              />
               <AvatarFallback className="rounded-lg">{initials}</AvatarFallback>
             </Avatar>
             <div className="grid flex-1 text-left text-sm leading-tight">
@@ -82,36 +85,19 @@ export function NavUser({
             sideOffset={4}
           >
             <DropdownMenuGroup>
-              <DropdownMenuLabel className="p-0 font-normal">
-                <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-                  <Avatar className="size-8">
-                    <AvatarImage src={user.avatar ?? undefined} alt={user.name} />
-                    <AvatarFallback className="rounded-lg">{initials}</AvatarFallback>
-                  </Avatar>
-                  <div className="grid flex-1 text-left text-sm leading-tight">
-                    <span className="truncate font-medium">{user.name}</span>
-                    <span className="truncate text-xs text-muted-foreground">
-                      {user.email}
-                    </span>
-                  </div>
-                </div>
-              </DropdownMenuLabel>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuGroup>
               <DropdownMenuItem onClick={() => router.push(profileHref)}>
                 <CircleUserRoundIcon />
-                Perfil
+                Profile
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleSignOut}>
               <LogOutIcon />
-              Cerrar sesión
+              close session
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>
     </SidebarMenu>
-  )
+  );
 }

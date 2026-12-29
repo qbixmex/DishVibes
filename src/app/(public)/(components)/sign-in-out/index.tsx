@@ -16,7 +16,7 @@ export const SignInOut: FC = () => {
         <TooltipTrigger
           render={
             <Link
-              href="#"
+              href="/auth/login"
               className={
                 buttonVariants({
                   variant: "outline",

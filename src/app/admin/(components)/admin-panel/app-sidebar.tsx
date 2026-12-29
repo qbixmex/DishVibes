@@ -59,21 +59,6 @@ export const AppSidebar: FC<Props> = ({
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  tooltip="Perfil"
-                  render={<Link href={USER_ROUTES.PROFILE} />}
-                >
-                  <CircleUserRoundIcon />
-                  <span>Perfil</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
         {isAdmin && (
           <>
             <NavMain />

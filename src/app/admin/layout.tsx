@@ -54,7 +54,11 @@ const AdminLayout: FC<Props> = async ({ children }) => {
           } as CSSProperties
         }
       >
-        <AppSidebar variant="inset" isAdmin={isAdmin} user={sidebarUser} />
+        <AppSidebar
+          variant="inset"
+          isAdmin={isAdmin}
+          user={sidebarUser}
+        />
         <SidebarInset>
           <SiteHeader isAdmin={isAdmin} />
           {children}

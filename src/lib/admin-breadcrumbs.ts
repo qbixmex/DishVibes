@@ -56,7 +56,7 @@ export const buildAdminBreadcrumbs = (
   if (pathname === USER_ROUTES.PROFILE || pathname === `${USER_ROUTES.PROFILE}/`) {
     return [
       {
-        label: 'Perfil',
+        label: 'Profile',
         href: USER_ROUTES.PROFILE,
         isCurrent: true,
       },
@@ -69,7 +69,7 @@ export const buildAdminBreadcrumbs = (
   ) {
     return [
       {
-        label: 'Perfil',
+        label: 'Profile',
         href: USER_ROUTES.PROFILE,
         isCurrent: false,
       },

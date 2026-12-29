@@ -36,7 +36,7 @@ export const SignOut = () => {
         }
       />
       <TooltipContent side="left">
-        <span>Cerrar sesión</span>
+        <span>close session</span>
       </TooltipContent>
     </Tooltip>
   );
