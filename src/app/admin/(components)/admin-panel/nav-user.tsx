@@ -22,6 +22,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { EllipsisVerticalIcon, CircleUserRoundIcon, LogOutIcon } from "lucide-react";
+import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import { USER_ROUTES } from "@/shared/constants/user.routes";
 
@@ -47,9 +48,20 @@ export function NavUser({
     .toUpperCase();
 
   const handleSignOut = async () => {
-    await authClient.signOut();
-    router.push("/auth/login");
-    router.refresh();
+    try {
+      const { error } = await authClient.signOut();
+
+      if (error) {
+        toast.error("Incorrect Data");
+        return;
+      }
+
+      toast.success("Signed out successfully");
+      router.push("/auth/login");
+      router.refresh();
+    } catch {
+      toast.error("Incorrect Data");
+    }
   };
 
   const profileHref = USER_ROUTES.PROFILE;
@@ -93,7 +105,7 @@ export function NavUser({
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleSignOut}>
               <LogOutIcon />
-              close session
+              Close session
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

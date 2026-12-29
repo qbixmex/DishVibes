@@ -1,9 +1,10 @@
 import { betterAuth } from 'better-auth';
-import { APIError } from 'better-auth/api';
+import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { nextCookies } from 'better-auth/next-js';
 import { prisma } from '@/lib/prisma';
 import { hashPassword, verifyPassword } from '@/lib/password';
+import { isCommonPassword } from '@/shared/constants/common-passwords';
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
@@ -54,6 +55,20 @@ export const auth = betterAuth({
         },
       },
     },
+  },
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== '/sign-up/email') return;
+
+      const body = ctx.body as { password?: unknown } | undefined;
+
+      if (typeof body?.password === 'string' && isCommonPassword(body.password)) {
+        throw new APIError('BAD_REQUEST', {
+          code: 'COMMON_PASSWORD',
+          message: 'Password is too common',
+        });
+      }
+    }),
   },
   plugins: [nextCookies()],
 });

@@ -1,11 +1,11 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { cn } from 'cn';
 import { loginSchema, type LoginValues } from '@/shared/schemas';
 import { ADMIN_ROUTES } from '@/shared/constants/admin.routes';
@@ -35,7 +35,6 @@ type Props = React.ComponentProps<'div'> & Readonly<{
 
 export function LoginForm({ className, next, ...props }: Props) {
   const router = useRouter();
-  const [serverError, setServerError] = useState<string | null>(null);
 
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -46,8 +45,6 @@ export function LoginForm({ className, next, ...props }: Props) {
   });
 
   const onSubmit = async (values: LoginValues) => {
-    setServerError(null);
-
     try {
       const { data, error } = await authClient.signIn.email({
         email: values.email,
@@ -55,26 +52,7 @@ export function LoginForm({ className, next, ...props }: Props) {
       });
 
       if (error || !data?.user) {
-        if (error?.status === 403 && error.code === 'EMAIL_NOT_VERIFIED') {
-          setServerError(
-            'Please verify your email address before signing in.',
-          );
-          return;
-        }
-
-        if (error?.status === 403) {
-          setServerError(
-            error.message || 'Your account is not allowed to sign in.',
-          );
-          return;
-        }
-
-        if (error?.status === 401) {
-          setServerError('Invalid email or password.');
-          return;
-        }
-
-        setServerError(error?.message || 'Could not sign in. Please try again.');
+        toast.error('Incorrect Data');
         return;
       }
 
@@ -85,17 +63,18 @@ export function LoginForm({ className, next, ...props }: Props) {
         : USER_ROUTES.PROFILE;
       const canUseNext =
         typeof next === 'string' &&
-        ((isAdmin && next.startsWith('/admin')) ||
+        ((isAdmin && next.startsWith(ADMIN_ROUTES.ROOT)) ||
           (!isAdmin && next.startsWith(USER_ROUTES.PROFILE)));
 
+      toast.success('Signed in successfully');
       router.replace(canUseNext ? next : defaultTarget);
       router.refresh();
     } catch {
-      setServerError('Could not sign in. Please try again.');
+      toast.error('Incorrect Data');
     }
   };
 
-  const { errors, isSubmitting } = form.formState;
+  const { isSubmitting } = form.formState;
 
   return (
     <div className={cn('flex flex-col gap-6', className)} {...props}>
@@ -109,41 +88,52 @@ export function LoginForm({ className, next, ...props }: Props) {
         <CardContent>
           <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
             <FieldGroup>
-              <Field data-invalid={errors.email ? true : undefined}>
-                <FieldLabel htmlFor="email">Email</FieldLabel>
-                <Input
-                  id="email"
-                  type="email"
-                  autoComplete="email"
-                  aria-invalid={Boolean(errors.email)}
-                  {...form.register('email')}
-                />
-                {errors.email && <FieldError errors={[errors.email]} />}
-              </Field>
-              <Field data-invalid={errors.password ? true : undefined}>
-                <div className="flex items-center">
-                  <FieldLabel htmlFor="password">Password</FieldLabel>
-                  <a
-                    href="#"
-                    className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
-                  >
-                    Forgot your password ?
-                  </a>
-                </div>
-                <Input
-                  id="password"
-                  type="password"
-                  autoComplete="current-password"
-                  aria-invalid={Boolean(errors.password)}
-                  {...form.register('password')}
-                />
-                {errors.password && <FieldError errors={[errors.password]} />}
-              </Field>
-              {serverError && (
-                <p role="alert" className="text-sm text-destructive">
-                  {serverError}
-                </p>
-              )}
+              <Controller
+                name="email"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid ? true : undefined}>
+                    <FieldLabel htmlFor={field.name}>Email</FieldLabel>
+                    <Input
+                      {...field}
+                      id={field.name}
+                      type="email"
+                      autoComplete="email"
+                      aria-invalid={fieldState.invalid}
+                    />
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
+              <Controller
+                name="password"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid ? true : undefined}>
+                    <div className="flex items-center">
+                      <FieldLabel htmlFor={field.name}>Password</FieldLabel>
+                      <a
+                        href="#"
+                        className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
+                      >
+                        Forgot your password ?
+                      </a>
+                    </div>
+                    <Input
+                      {...field}
+                      id={field.name}
+                      type="password"
+                      autoComplete="current-password"
+                      aria-invalid={fieldState.invalid}
+                    />
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
               <Field>
                 <Button type="submit" disabled={isSubmitting}>
                   {isSubmitting

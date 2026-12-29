@@ -3,6 +3,7 @@
 import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { LogOut } from 'lucide-react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { authClient } from '@/lib/auth-client';
@@ -13,9 +14,20 @@ export const SignOut = () => {
 
   const handleSignOut = () => {
     startTransition(async () => {
-      await authClient.signOut();
-      router.push('/auth/login');
-      router.refresh();
+      try {
+        const { error } = await authClient.signOut();
+
+        if (error) {
+          toast.error('Incorrect Data');
+          return;
+        }
+
+        toast.success('Signed out successfully');
+        router.push('/auth/login');
+        router.refresh();
+      } catch {
+        toast.error('Incorrect Data');
+      }
     });
   };
 
@@ -27,7 +39,7 @@ export const SignOut = () => {
             variant="outline"
             size="icon"
             type="button"
-            aria-label="Cerrar sesión"
+            aria-label="Close session"
             disabled={isPending}
             onClick={handleSignOut}
           >
@@ -36,7 +48,7 @@ export const SignOut = () => {
         }
       />
       <TooltipContent side="left">
-        <span>close session</span>
+        <span>Close session</span>
       </TooltipContent>
     </Tooltip>
   );

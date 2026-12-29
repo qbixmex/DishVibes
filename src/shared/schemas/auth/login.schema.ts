@@ -9,6 +9,7 @@ export const loginSchema = z.object({
     .pipe(z.email('Email must be a valid email address')),
   password: z
     .string('Password must be a valid text')
+    .min(1, 'Password is required')
     .min(8, 'Password must be at least 8 characters')
     .max(128, 'Password must be less than 128 characters'),
 });
