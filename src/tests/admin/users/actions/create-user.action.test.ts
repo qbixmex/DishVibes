@@ -1,6 +1,14 @@
-const { mockCreateUserApi, mockUpdateTag } = vi.hoisted(() => ({
-  mockCreateUserApi: vi.fn(),
-  mockUpdateTag: vi.fn(),
+const { mockCreateUserApi, mockUpdateTag, mockGetActiveServerSession } =
+  vi.hoisted(() => ({
+    mockCreateUserApi: vi.fn(),
+    mockUpdateTag: vi.fn(),
+    mockGetActiveServerSession: vi.fn(),
+  }));
+
+vi.mock('@/lib/auth-server', () => ({
+  getActiveServerSession: mockGetActiveServerSession,
+  isAdminUser: (roles: string[] | null | undefined) =>
+    Array.isArray(roles) && roles.includes('admin'),
 }));
 
 vi.mock('next/cache', () => ({
@@ -56,6 +64,9 @@ const createdUser: User = {
 describe('Tests on createUserAction', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockGetActiveServerSession.mockResolvedValue({
+      user: { id: 'admin_0001', roles: ['admin'], isActive: true },
+    });
     mockCreateUserApi.mockResolvedValue({
       ok: true,
       statusCode: 201,

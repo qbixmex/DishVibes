@@ -1,6 +1,14 @@
-const { mockDeleteUserApi, mockUpdateTag } = vi.hoisted(() => ({
-  mockDeleteUserApi: vi.fn(),
-  mockUpdateTag: vi.fn(),
+const { mockDeleteUserApi, mockUpdateTag, mockGetActiveServerSession } =
+  vi.hoisted(() => ({
+    mockDeleteUserApi: vi.fn(),
+    mockUpdateTag: vi.fn(),
+    mockGetActiveServerSession: vi.fn(),
+  }));
+
+vi.mock('@/lib/auth-server', () => ({
+  getActiveServerSession: mockGetActiveServerSession,
+  isAdminUser: (roles: string[] | null | undefined) =>
+    Array.isArray(roles) && roles.includes('admin'),
 }));
 
 vi.mock('next/cache', () => ({
@@ -20,6 +28,9 @@ import { deleteUserAction } from '@/app/admin/users/(actions)/delete-user.action
 describe('Tests on deleteUserAction', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockGetActiveServerSession.mockResolvedValue({
+      user: { id: 'admin_0001', roles: ['admin'], isActive: true },
+    });
     mockDeleteUserApi.mockResolvedValue({
       ok: true,
       statusCode: 200,

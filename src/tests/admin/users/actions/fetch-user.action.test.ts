@@ -1,5 +1,12 @@
-const { mockFetchUserCached } = vi.hoisted(() => ({
+const { mockFetchUserCached, mockGetActiveServerSession } = vi.hoisted(() => ({
   mockFetchUserCached: vi.fn(),
+  mockGetActiveServerSession: vi.fn(),
+}));
+
+vi.mock('@/lib/auth-server', () => ({
+  getActiveServerSession: mockGetActiveServerSession,
+  isAdminUser: (roles: string[] | null | undefined) =>
+    Array.isArray(roles) && roles.includes('admin'),
 }));
 
 vi.mock('@/app/admin/users/(services)', () => ({
@@ -14,6 +21,9 @@ const user = usersMock[0];
 describe('Tests on fetchUserAction', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockGetActiveServerSession.mockResolvedValue({
+      user: { id: 'admin_0001', roles: ['admin'], isActive: true },
+    });
     mockFetchUserCached.mockResolvedValue({
       ok: true,
       message: 'User fetched successfully',
