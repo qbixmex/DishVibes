@@ -3,6 +3,7 @@
 import { updateTag } from 'next/cache';
 import { createUserSchema } from '@/shared/schemas';
 import type { User } from '@/shared/interfaces/user.interface';
+import { getActiveServerSession, isAdminUser } from '@/lib/auth-server';
 import { createUserApi, USERS_CACHE_TAG } from '../(services)';
 
 export type ResponseCreateAction = Promise<{
@@ -22,12 +23,29 @@ const parseRoles = (value: FormDataEntryValue | null): unknown => {
   }
 };
 
-/**
- * TODO: add the admin session guard once authentication is available.
- */
 export const createUserAction = async (
   formData: FormData,
 ): ResponseCreateAction => {
+  const session = await getActiveServerSession();
+
+  if (!session) {
+    return {
+      ok: false,
+      message: 'You must be signed in',
+      statusCode: 401,
+      user: null,
+    };
+  }
+
+  if (!isAdminUser(session.user.roles)) {
+    return {
+      ok: false,
+      message: 'You do not have permission to create users',
+      statusCode: 403,
+      user: null,
+    };
+  }
+
   const rawData = {
     name: formData.get('name') ?? '',
     username: formData.get('username') ?? '',

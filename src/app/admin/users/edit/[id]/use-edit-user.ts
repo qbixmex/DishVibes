@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { editUserSchema } from '@/shared/schemas';
 import type { EditUserValues } from '@/shared/schemas';
 import { ADMIN_ROUTES } from '@/shared/constants/admin.routes';
+import { USER_ROUTES } from '@/shared/constants/user.routes';
 import type { User } from '@/shared/interfaces/user.interface';
 import { updateUserAction } from '../../(actions)';
 
@@ -21,7 +22,7 @@ export const getEditUserDefaultValues = (user: User): EditUserValues => ({
   isActive: user.isActive,
 });
 
-export const useEditUser = (user: User) => {
+export const useEditUser = (user: User, scope: 'admin' | 'self' = 'admin') => {
   const router = useRouter();
 
   const form = useForm<EditUserValues>({
@@ -50,7 +51,10 @@ export const useEditUser = (user: User) => {
       }
 
       toast.success(result.message);
-      router.replace(ADMIN_ROUTES.USERS);
+      router.replace(
+        scope === 'self' ? USER_ROUTES.PROFILE : ADMIN_ROUTES.USERS,
+      );
+      router.refresh();
     } catch {
       toast.error('The user could not be updated');
     }

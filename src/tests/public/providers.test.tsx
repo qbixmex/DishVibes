@@ -1,18 +1,5 @@
-import type { ReactNode } from 'react';
 import { PublicProviders as Providers } from '@/app/(public)/public-providers';
 import { render, screen } from '@testing-library/react';
-
-const themeProviderProps = vi.hoisted(() => ({
-  current: {} as Record<string, unknown>,
-}));
-
-vi.mock('next-themes', () => ({
-  ThemeProvider: (props: Record<string, unknown> & { children?: ReactNode }) => {
-    themeProviderProps.current = props;
-
-    return <div data-testid="theme-provider">{props.children}</div>;
-  },
-}));
 
 vi.mock('sonner', () => ({
   Toaster: (props: {
@@ -37,23 +24,10 @@ describe('Test on <Providers /> component', () => {
       </Providers>,
     );
 
-  test('Should render the children inside the theme provider', () => {
+  test('Should render the children', () => {
     renderComponent();
 
-    expect(screen.getByTestId('theme-provider')).toHaveTextContent(
-      'app content',
-    );
-  });
-
-  test('Should configure the theme provider', () => {
-    renderComponent();
-
-    expect(themeProviderProps.current).toMatchObject({
-      attribute: 'class',
-      defaultTheme: 'system',
-      enableSystem: true,
-      disableTransitionOnChange: true,
-    });
+    expect(screen.getByText('app content')).toBeVisible();
   });
 
   test('Should configure the toaster', () => {

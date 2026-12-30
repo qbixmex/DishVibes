@@ -27,23 +27,38 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { ADMIN_ROUTES } from '@/shared/constants/admin.routes';
+import { USER_ROUTES } from '@/shared/constants/user.routes';
 import type { User } from '@/shared/interfaces/user.interface';
 import { fetchUserAction } from '../(actions)/fetch-user.action';
 import styles from './user-profile-view.module.css';
 
 type Props = Readonly<{
-  params: Promise<{
+  params?: Promise<{
     id: string;
   }>;
+  userId?: string;
+  scope?: 'admin' | 'self';
 }>;
 
-export const UserProfileView: FC<Props> = async ({ params }) => {
-  const userId = (await params).id;
+export const UserProfileView: FC<Props> = async ({
+  params,
+  userId: userIdProp,
+  scope = 'admin',
+}) => {
+  const userId = userIdProp ?? (await params)?.id;
+  const isSelf = scope === 'self';
+
+  if (!userId) {
+    redirect(USER_ROUTES.PROFILE);
+  }
+
   const response = await fetchUserAction(userId);
 
   if (!response.ok || !response.user) {
     redirect(
-      `${ADMIN_ROUTES.USERS}?error=${encodeURIComponent(response.message)}`,
+      isSelf
+        ? USER_ROUTES.PROFILE
+        : `${ADMIN_ROUTES.USERS}?error=${encodeURIComponent(response.message)}`,
     );
   }
 
@@ -59,8 +74,10 @@ export const UserProfileView: FC<Props> = async ({ params }) => {
               <TooltipTrigger
                 render={
                   <Link
-                    href={ADMIN_ROUTES.USERS_EDIT(user.id)}
-                    aria-label="Edit user"
+                    href={isSelf
+                      ? USER_ROUTES.PROFILE_EDIT
+                      : ADMIN_ROUTES.USERS_EDIT(user.id)}
+                    aria-label={isSelf ? 'Editar' : 'Edit user'}
                     className={buttonVariants({
                       variant: 'outline',
                       size: 'icon',
@@ -70,7 +87,9 @@ export const UserProfileView: FC<Props> = async ({ params }) => {
                   </Link>
                 }
               />
-              <TooltipContent side="left">edit</TooltipContent>
+              <TooltipContent side="left">
+                {isSelf ? 'Editar' : 'edit'}
+              </TooltipContent>
             </Tooltip>
           </CardAction>
         </CardHeader>
