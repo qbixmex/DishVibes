@@ -14,23 +14,33 @@ import {
 import { buildAdminBreadcrumbs } from '@/lib/admin-breadcrumbs';
 import { ADMIN_ROUTES } from '@/shared/constants/admin.routes';
 
-export const AdminBreadcrumb = () => {
+type Props = Readonly<{
+  isAdmin?: boolean;
+}>;
+
+export const AdminBreadcrumb = ({ isAdmin = true }: Props) => {
   const pathname = usePathname();
   const breadcrumbs = buildAdminBreadcrumbs(pathname);
 
   return (
     <Breadcrumb>
       <BreadcrumbList>
-        <BreadcrumbItem className="hidden md:block">
-          <BreadcrumbLink render={<Link href={ADMIN_ROUTES.ROOT} />}>
-            Admin
-          </BreadcrumbLink>
-        </BreadcrumbItem>
+        {isAdmin && (
+          <BreadcrumbItem className="hidden md:block">
+            <BreadcrumbLink render={<Link href={ADMIN_ROUTES.ROOT} />}>
+              Admin
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+        )}
         {breadcrumbs.map((breadcrumb, index) => (
           <Fragment key={`${breadcrumb.href ?? breadcrumb.label}-${index}`}>
-            <BreadcrumbSeparator
-              className={index === 0 ? 'hidden md:block' : undefined}
-            />
+            {(isAdmin || index > 0) && (
+              <BreadcrumbSeparator
+                className={
+                  isAdmin && index === 0 ? 'hidden md:block' : undefined
+                }
+              />
+            )}
             <BreadcrumbItem>
               {breadcrumb.isCurrent ? (
                 <BreadcrumbPage>{breadcrumb.label}</BreadcrumbPage>

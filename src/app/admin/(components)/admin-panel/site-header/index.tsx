@@ -6,7 +6,11 @@ import styles from "./styles.module.css";
 import { SignOut } from "../../sign-out";
 import { AdminBreadcrumb } from "./breadcrumb";
 
-export const SiteHeader = () => {
+type Props = Readonly<{
+  isAdmin?: boolean;
+}>;
+
+export const SiteHeader = ({ isAdmin = true }: Props) => {
   return (
     <header className={styles.header}>
       <div className={styles.wrapper}>
@@ -16,7 +20,7 @@ export const SiteHeader = () => {
           className="mr-2 data-[orientation=vertical]:h-4"
         />
         <Suspense fallback={null}>
-          <AdminBreadcrumb />
+          <AdminBreadcrumb isAdmin={isAdmin} />
         </Suspense>
         <div className="ml-auto flex items-center gap-2">
           <SignOut />

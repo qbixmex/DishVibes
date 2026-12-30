@@ -1,6 +1,14 @@
-const { mockUpdateUserApi, mockUpdateTag } = vi.hoisted(() => ({
-  mockUpdateUserApi: vi.fn(),
-  mockUpdateTag: vi.fn(),
+const { mockUpdateUserApi, mockUpdateTag, mockGetActiveServerSession } =
+  vi.hoisted(() => ({
+    mockUpdateUserApi: vi.fn(),
+    mockUpdateTag: vi.fn(),
+    mockGetActiveServerSession: vi.fn(),
+  }));
+
+vi.mock('@/lib/auth-server', () => ({
+  getActiveServerSession: mockGetActiveServerSession,
+  isAdminUser: (roles: string[] | null | undefined) =>
+    Array.isArray(roles) && roles.includes('admin'),
 }));
 
 vi.mock('next/cache', () => ({
@@ -59,6 +67,9 @@ const updatedUser: User = {
 describe('Tests on updateUserAction', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockGetActiveServerSession.mockResolvedValue({
+      user: { id: 'admin_0001', roles: ['admin'], isActive: true },
+    });
     mockUpdateUserApi.mockResolvedValue({
       ok: true,
       statusCode: 200,
@@ -152,6 +163,51 @@ describe('Tests on updateUserAction', () => {
     expect(response.ok).toBe(false);
     expect(response.message).toBe('A user with this email already exists');
     expect(mockUpdateTag).not.toHaveBeenCalled();
+  });
+
+  test('Should strip roles and isActive when a user edits their own profile', async () => {
+    mockGetActiveServerSession.mockResolvedValue({
+      user: { id: userId, roles: ['user'], isActive: true },
+    });
+
+    const response = await updateUserAction(
+      createFormData({
+        roles: JSON.stringify(['admin', 'user']),
+        isActive: 'true',
+      }),
+      userId,
+    );
+
+    expect(response.ok).toBe(true);
+    expect(mockUpdateUserApi).toHaveBeenCalledWith(
+      userId,
+      expect.not.objectContaining({
+        roles: expect.anything(),
+        isActive: expect.anything(),
+      }),
+    );
+  });
+
+  test('Should reject a user updating another user', async () => {
+    mockGetActiveServerSession.mockResolvedValue({
+      user: { id: userId, roles: ['user'], isActive: true },
+    });
+
+    const response = await updateUserAction(createFormData(), 'other_user');
+
+    expect(response.ok).toBe(false);
+    expect(response.statusCode).toBe(403);
+    expect(mockUpdateUserApi).not.toHaveBeenCalled();
+  });
+
+  test('Should reject unauthenticated updates', async () => {
+    mockGetActiveServerSession.mockResolvedValue(null);
+
+    const response = await updateUserAction(createFormData(), userId);
+
+    expect(response.ok).toBe(false);
+    expect(response.statusCode).toBe(401);
+    expect(mockUpdateUserApi).not.toHaveBeenCalled();
   });
 
   test('Should fail when the user does not exist', async () => {
