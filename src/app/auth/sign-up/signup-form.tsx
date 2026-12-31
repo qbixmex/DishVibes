@@ -26,6 +26,21 @@ import {
 } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 
+const SIGNUP_ERROR_MESSAGES: Record<string, string> = {
+  USER_ALREADY_EXISTS: 'An account with this email already exists',
+  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:
+    'An account with this email already exists',
+  COMMON_PASSWORD: 'Password is too common',
+};
+
+const getSignupErrorMessage = (
+  error: { code?: string } | null | undefined,
+): string => {
+  const code = error?.code;
+
+  return (code && SIGNUP_ERROR_MESSAGES[code]) || 'Incorrect Data';
+};
+
 export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
   const router = useRouter();
 
@@ -48,7 +63,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
       });
 
       if (error || !data?.user) {
-        toast.error('Incorrect Data');
+        toast.error(getSignupErrorMessage(error));
         return;
       }
 

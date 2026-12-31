@@ -259,6 +259,31 @@ describe('Tests on <SignupForm /> component', () => {
     });
   });
 
+  test.each([
+    'USER_ALREADY_EXISTS',
+    'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL',
+  ])(
+    'Should show a clear message when registration fails with %s',
+    async (code) => {
+      const { toast } = await import('sonner');
+      const { user } = renderComponent();
+
+      mocks.signUpEmail.mockResolvedValue({
+        data: null,
+        error: { status: 422, code, message: 'User already exists' },
+      });
+
+      await fillForm(user);
+      await submit(user);
+
+      await waitFor(() => {
+        expect(toast.error).toHaveBeenCalledWith(
+          'An account with this email already exists',
+        );
+      });
+    },
+  );
+
   test('Should show a generic error toast when registration fails', async () => {
     const { toast } = await import('sonner');
     const { user } = renderComponent();

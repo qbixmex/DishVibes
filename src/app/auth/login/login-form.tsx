@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Controller, useForm } from 'react-hook-form';
@@ -35,6 +36,8 @@ type Props = React.ComponentProps<'div'> & Readonly<{
 
 export function LoginForm({ className, next, ...props }: Props) {
   const router = useRouter();
+  const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
+  const [isResending, setIsResending] = useState(false);
 
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -44,7 +47,33 @@ export function LoginForm({ className, next, ...props }: Props) {
     },
   });
 
+  const onResendVerification = async () => {
+    if (!unverifiedEmail) return;
+
+    setIsResending(true);
+
+    try {
+      const { error } = await authClient.sendVerificationEmail({
+        email: unverifiedEmail,
+        callbackURL: '/auth/login',
+      });
+
+      if (error) {
+        toast.error('Could not send the verification email');
+        return;
+      }
+
+      toast.success('Verification email sent. Check your inbox');
+    } catch {
+      toast.error('Could not send the verification email');
+    } finally {
+      setIsResending(false);
+    }
+  };
+
   const onSubmit = async (values: LoginValues) => {
+    setUnverifiedEmail(null);
+
     try {
       const { data, error } = await authClient.signIn.email({
         email: values.email,
@@ -52,6 +81,11 @@ export function LoginForm({ className, next, ...props }: Props) {
       });
 
       if (error || !data?.user) {
+        if (error?.code === 'EMAIL_NOT_VERIFIED') {
+          setUnverifiedEmail(values.email);
+          return;
+        }
+
         toast.error('Incorrect Data');
         return;
       }
@@ -87,6 +121,32 @@ export function LoginForm({ className, next, ...props }: Props) {
         </CardHeader>
         <CardContent>
           <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
+            {unverifiedEmail && (
+              <div
+                role="alert"
+                className="mb-4 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm"
+              >
+                <p className="font-medium">
+                  Your email address is not verified.
+                </p>
+                <p className="text-muted-foreground">
+                  Check your inbox for the verification link, or request a new
+                  one.
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="mt-2"
+                  onClick={onResendVerification}
+                  disabled={isResending}
+                >
+                  {isResending
+                    ? 'Sending...'
+                    : 'Resend verification email'}
+                </Button>
+              </div>
+            )}
             <FieldGroup>
               <Controller
                 name="email"

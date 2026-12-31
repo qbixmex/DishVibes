@@ -3,6 +3,7 @@ import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { nextCookies } from 'better-auth/next-js';
 import { prisma } from '@/lib/prisma';
+import { sendVerificationEmail } from '@/lib/email';
 import { hashPassword, verifyPassword } from '@/lib/password';
 import { isCommonPassword } from '@/shared/constants/common-passwords';
 
@@ -16,6 +17,18 @@ export const auth = betterAuth({
     password: {
       hash: hashPassword,
       verify: ({ password, hash }) => verifyPassword(password, hash),
+    },
+  },
+  emailVerification: {
+    sendOnSignUp: true,
+    autoSignInAfterVerification: false,
+    sendVerificationEmail: async ({ user, token }) => {
+      const baseUrl = (
+        process.env.BETTER_AUTH_URL ?? 'http://localhost:3000'
+      ).replace(/\/$/, '');
+      const url = `${baseUrl}/auth/verify-email?token=${encodeURIComponent(token)}`;
+
+      await sendVerificationEmail({ to: user.email, url });
     },
   },
   user: {

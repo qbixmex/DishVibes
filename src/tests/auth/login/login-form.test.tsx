@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   replace: vi.fn(),
   refresh: vi.fn(),
   signInEmail: vi.fn(),
+  sendVerificationEmail: vi.fn(),
 }));
 
 vi.mock('next/navigation', () => ({
@@ -27,6 +28,7 @@ vi.mock('@/lib/auth-client', () => ({
     signIn: {
       email: mocks.signInEmail,
     },
+    sendVerificationEmail: mocks.sendVerificationEmail,
   },
 }));
 
@@ -129,6 +131,102 @@ describe('Tests on <LoginForm /> component', () => {
     });
     expect(toast.success).not.toHaveBeenCalled();
     expect(mocks.replace).not.toHaveBeenCalled();
+  });
+
+  test('Should offer to resend the verification email when the account is not verified', async () => {
+    const { toast } = await import('sonner');
+    const { user } = renderComponent();
+
+    mocks.signInEmail.mockResolvedValue({
+      data: null,
+      error: {
+        status: 403,
+        code: 'EMAIL_NOT_VERIFIED',
+        message: 'Email not verified',
+      },
+    });
+
+    await fillCredentials(user);
+    await submit(user);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Your email address is not verified.',
+    );
+    expect(
+      screen.getByRole('button', { name: /resend verification email/i }),
+    ).toBeInTheDocument();
+    expect(toast.error).not.toHaveBeenCalled();
+    expect(mocks.replace).not.toHaveBeenCalled();
+  });
+
+  test('Should resend the verification email and show a success toast', async () => {
+    const { toast } = await import('sonner');
+    const { user } = renderComponent();
+
+    mocks.signInEmail.mockResolvedValue({
+      data: null,
+      error: {
+        status: 403,
+        code: 'EMAIL_NOT_VERIFIED',
+        message: 'Email not verified',
+      },
+    });
+    mocks.sendVerificationEmail.mockResolvedValue({
+      data: { status: true },
+      error: null,
+    });
+
+    await fillCredentials(user);
+    await submit(user);
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: /resend verification email/i,
+      }),
+    );
+
+    await waitFor(() => {
+      expect(mocks.sendVerificationEmail).toHaveBeenCalledWith({
+        email: validCredentials.email,
+        callbackURL: '/auth/login',
+      });
+      expect(toast.success).toHaveBeenCalledWith(
+        'Verification email sent. Check your inbox',
+      );
+    });
+  });
+
+  test('Should show an error toast when resending the verification email fails', async () => {
+    const { toast } = await import('sonner');
+    const { user } = renderComponent();
+
+    mocks.signInEmail.mockResolvedValue({
+      data: null,
+      error: {
+        status: 403,
+        code: 'EMAIL_NOT_VERIFIED',
+        message: 'Email not verified',
+      },
+    });
+    mocks.sendVerificationEmail.mockResolvedValue({
+      data: null,
+      error: { status: 500, message: 'Internal error' },
+    });
+
+    await fillCredentials(user);
+    await submit(user);
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: /resend verification email/i,
+      }),
+    );
+
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledWith(
+        'Could not send the verification email',
+      );
+    });
   });
 
   test('Should redirect admins to the dashboard on successful login', async () => {
