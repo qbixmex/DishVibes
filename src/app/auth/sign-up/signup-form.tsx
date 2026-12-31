@@ -25,6 +25,7 @@ import {
   FieldLabel,
 } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 
 const SIGNUP_ERROR_MESSAGES: Record<string, string> = {
   USER_ALREADY_EXISTS: 'An account with this email already exists',
@@ -135,10 +136,9 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid ? true : undefined}>
                   <FieldLabel htmlFor={field.name}>Password</FieldLabel>
-                  <Input
+                  <PasswordInput
                     {...field}
                     id={field.name}
-                    type="password"
                     autoComplete="new-password"
                     aria-invalid={fieldState.invalid}
                   />
@@ -157,10 +157,9 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid ? true : undefined}>
                   <FieldLabel htmlFor={field.name}>Confirm Password</FieldLabel>
-                  <Input
+                  <PasswordInput
                     {...field}
                     id={field.name}
-                    type="password"
                     autoComplete="new-password"
                     aria-invalid={fieldState.invalid}
                   />

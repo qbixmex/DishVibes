@@ -269,4 +269,26 @@ describe('Tests on <LoginForm /> component', () => {
       expect(mocks.refresh).toHaveBeenCalled();
     });
   });
+
+  test('Should toggle password visibility without submitting the form', async () => {
+    const { user } = renderComponent();
+    const passwordInput = screen.getByLabelText(/^password$/i);
+    const toggle = screen.getByRole('button', { name: 'Show password' });
+
+    expect(passwordInput).toHaveAttribute('type', 'password');
+    expect(toggle.querySelector('svg')).toHaveClass('lucide-eye-off');
+
+    await user.click(toggle);
+
+    expect(passwordInput).toHaveAttribute('type', 'text');
+    expect(toggle).toHaveAccessibleName('Hide password');
+    expect(toggle.querySelector('svg')).toHaveClass('lucide-eye');
+    expect(mocks.signInEmail).not.toHaveBeenCalled();
+
+    await user.click(toggle);
+
+    expect(passwordInput).toHaveAttribute('type', 'password');
+    expect(toggle).toHaveAccessibleName('Show password');
+    expect(toggle.querySelector('svg')).toHaveClass('lucide-eye-off');
+  });
 });

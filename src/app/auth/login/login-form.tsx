@@ -29,6 +29,7 @@ import {
   FieldLabel,
 } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 
 type Props = React.ComponentProps<'div'> & Readonly<{
   next?: string;
@@ -181,10 +182,9 @@ export function LoginForm({ className, next, ...props }: Props) {
                         Forgot your password ?
                       </a>
                     </div>
-                    <Input
+                    <PasswordInput
                       {...field}
                       id={field.name}
-                      type="password"
                       autoComplete="current-password"
                       aria-invalid={fieldState.invalid}
                     />

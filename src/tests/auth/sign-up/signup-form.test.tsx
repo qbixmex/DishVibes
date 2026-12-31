@@ -302,4 +302,39 @@ describe('Tests on <SignupForm /> component', () => {
     expect(toast.success).not.toHaveBeenCalled();
     expect(mocks.push).not.toHaveBeenCalled();
   });
+
+  test('Should toggle password and confirmation visibility independently', async () => {
+    const { user } = renderComponent();
+    const passwordInput = screen.getByLabelText(/^password$/i);
+    const confirmPasswordInput = screen.getByLabelText(/^confirm password$/i);
+    const toggles = screen.getAllByRole('button', { name: 'Show password' });
+
+    expect(toggles).toHaveLength(2);
+    expect(passwordInput).toHaveAttribute('type', 'password');
+    expect(confirmPasswordInput).toHaveAttribute('type', 'password');
+    expect(toggles[0].querySelector('svg')).toHaveClass('lucide-eye-off');
+    expect(toggles[1].querySelector('svg')).toHaveClass('lucide-eye-off');
+
+    await user.click(toggles[0]);
+
+    expect(passwordInput).toHaveAttribute('type', 'text');
+    expect(confirmPasswordInput).toHaveAttribute('type', 'password');
+    expect(toggles[0]).toHaveAccessibleName('Hide password');
+    expect(toggles[0].querySelector('svg')).toHaveClass('lucide-eye');
+    expect(toggles[1]).toHaveAccessibleName('Show password');
+    expect(mocks.signUpEmail).not.toHaveBeenCalled();
+
+    await user.click(toggles[1]);
+
+    expect(passwordInput).toHaveAttribute('type', 'text');
+    expect(confirmPasswordInput).toHaveAttribute('type', 'text');
+    expect(toggles[1]).toHaveAccessibleName('Hide password');
+    expect(toggles[1].querySelector('svg')).toHaveClass('lucide-eye');
+
+    await user.click(toggles[0]);
+    await user.click(toggles[1]);
+
+    expect(passwordInput).toHaveAttribute('type', 'password');
+    expect(confirmPasswordInput).toHaveAttribute('type', 'password');
+  });
 });
