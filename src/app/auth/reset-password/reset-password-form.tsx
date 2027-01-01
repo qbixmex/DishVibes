@@ -13,7 +13,7 @@ import {
 } from '@/shared/schemas';
 import { authClient } from '@/lib/auth-client';
 
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import {
   Card,
   CardContent,
@@ -95,12 +95,18 @@ export function ResetPasswordForm({ token }: Props) {
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
-          <Button render={<Link href="/auth/forgot-password" />}>
+          <Link
+            href="/auth/forgot-password"
+            className={buttonVariants({ variant: 'default' })}
+          >
             Request a new link
-          </Button>
-          <Button variant="outline" render={<Link href="/auth/login" />}>
+          </Link>
+          <Link
+            href="/auth/login"
+            className={buttonVariants({ variant: 'outline' })}
+          >
             Back to login
-          </Button>
+          </Link>
         </CardContent>
       </Card>
     );

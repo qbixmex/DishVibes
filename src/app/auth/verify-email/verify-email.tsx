@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { CheckCircle2, Loader2, XCircle } from 'lucide-react';
 import { authClient } from '@/lib/auth-client';
 
-import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import {
   Card,
   CardContent,
@@ -67,7 +67,12 @@ export function VerifyEmail({ token }: Props) {
               <CheckCircle2 className="size-4" aria-hidden="true" />
               Your account is ready to use.
             </span>
-            <Button render={<Link href="/auth/login" />}>Go to login</Button>
+            <Link
+              href="/auth/login"
+              className={buttonVariants({ variant: 'default' })}
+            >
+              Go to login
+            </Link>
           </>
         )}
         {status === 'error' && (
@@ -76,9 +81,12 @@ export function VerifyEmail({ token }: Props) {
               <XCircle className="size-4" aria-hidden="true" />
               The verification link is invalid or has expired.
             </span>
-            <Button variant="outline" render={<Link href="/auth/login" />}>
+            <Link
+              href="/auth/login"
+              className={buttonVariants({ variant: 'outline' })}
+            >
               Back to login
-            </Button>
+            </Link>
           </>
         )}
       </CardContent>
