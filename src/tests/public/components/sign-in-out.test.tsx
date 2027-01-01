@@ -19,7 +19,7 @@ describe('Test on <SignInOut /> component', () => {
   test('Should render a login link when the user is not authenticated', async () => {
     const { link, loginIcon, logoutIcon } = renderComponent();
 
-    expect(link).toHaveAttribute('href', '#');
+    expect(link).toHaveAttribute('href', '/auth/login');
 
     await waitFor(() => {
       expect(loginIcon()).toBeVisible();
