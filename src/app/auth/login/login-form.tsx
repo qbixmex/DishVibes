@@ -33,9 +33,15 @@ import { PasswordInput } from '@/components/ui/password-input';
 
 type Props = React.ComponentProps<'div'> & Readonly<{
   next?: string;
+  resetSuccess?: boolean;
 }>;
 
-export function LoginForm({ className, next, ...props }: Props) {
+export function LoginForm({
+  className,
+  next,
+  resetSuccess,
+  ...props
+}: Props) {
   const router = useRouter();
   const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
   const [isResending, setIsResending] = useState(false);
@@ -122,6 +128,17 @@ export function LoginForm({ className, next, ...props }: Props) {
         </CardHeader>
         <CardContent>
           <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
+            {resetSuccess && (
+              <div
+                role="status"
+                className="mb-4 rounded-md border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm"
+              >
+                <p className="font-medium">Your password has been reset.</p>
+                <p className="text-muted-foreground">
+                  You can now sign in with your new password.
+                </p>
+              </div>
+            )}
             {unverifiedEmail && (
               <div
                 role="alert"
@@ -175,12 +192,12 @@ export function LoginForm({ className, next, ...props }: Props) {
                   <Field data-invalid={fieldState.invalid ? true : undefined}>
                     <div className="flex items-center">
                       <FieldLabel htmlFor={field.name}>Password</FieldLabel>
-                      <a
-                        href="#"
+                      <Link
+                        href="/auth/forgot-password"
                         className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
                       >
                         Forgot your password ?
-                      </a>
+                      </Link>
                     </div>
                     <PasswordInput
                       {...field}

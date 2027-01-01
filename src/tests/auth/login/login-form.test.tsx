@@ -291,4 +291,23 @@ describe('Tests on <LoginForm /> component', () => {
     expect(toggle).toHaveAccessibleName('Show password');
     expect(toggle.querySelector('svg')).toHaveClass('lucide-eye-off');
   });
+
+  test('Should link the forgot password action to the recovery page', () => {
+    renderComponent();
+
+    expect(
+      screen.getByRole('link', { name: /forgot your password/i }),
+    ).toHaveAttribute('href', '/auth/forgot-password');
+  });
+
+  test('Should show a success message after a password reset', () => {
+    renderComponent({ resetSuccess: true });
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Your password has been reset.',
+    );
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'You can now sign in with your new password.',
+    );
+  });
 });
