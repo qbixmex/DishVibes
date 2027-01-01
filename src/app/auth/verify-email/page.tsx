@@ -1,5 +1,7 @@
 import { VerifyEmail } from './verify-email';
 
+export const instant = false;
+
 type Props = Readonly<{
   searchParams: Promise<{ token?: string | string[] }>;
 }>;
