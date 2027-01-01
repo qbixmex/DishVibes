@@ -8,6 +8,7 @@ import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { signupSchema, type SignupValues } from '@/shared/schemas';
 import { authClient } from '@/lib/auth-client';
+import { GoogleSignInButton } from '@/app/auth/(components)/google-sign-in-button';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -25,6 +26,22 @@ import {
   FieldLabel,
 } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
+
+const SIGNUP_ERROR_MESSAGES: Record<string, string> = {
+  USER_ALREADY_EXISTS: 'An account with this email already exists',
+  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:
+    'An account with this email already exists',
+  COMMON_PASSWORD: 'Password is too common',
+};
+
+const getSignupErrorMessage = (
+  error: { code?: string } | null | undefined,
+): string => {
+  const code = error?.code;
+
+  return (code && SIGNUP_ERROR_MESSAGES[code]) || 'Incorrect Data';
+};
 
 export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
   const router = useRouter();
@@ -48,7 +65,7 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
       });
 
       if (error || !data?.user) {
-        toast.error('Incorrect Data');
+        toast.error(getSignupErrorMessage(error));
         return;
       }
 
@@ -120,10 +137,9 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid ? true : undefined}>
                   <FieldLabel htmlFor={field.name}>Password</FieldLabel>
-                  <Input
+                  <PasswordInput
                     {...field}
                     id={field.name}
-                    type="password"
                     autoComplete="new-password"
                     aria-invalid={fieldState.invalid}
                   />
@@ -142,10 +158,9 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid ? true : undefined}>
                   <FieldLabel htmlFor={field.name}>Confirm Password</FieldLabel>
-                  <Input
+                  <PasswordInput
                     {...field}
                     id={field.name}
-                    type="password"
                     autoComplete="new-password"
                     aria-invalid={fieldState.invalid}
                   />
@@ -168,9 +183,10 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
                     )
                     : 'Create Account'}
                 </Button>
-                <Button variant="outline" type="button">
-                  Sign up with Google
-                </Button>
+                <GoogleSignInButton
+                  callbackURL="/auth/callback"
+                  label="Sign up with Google"
+                />
                 <FieldDescription className="px-6 text-center">
                   Already have an account ? <Link href="/auth/login">Sign in</Link>
                 </FieldDescription>

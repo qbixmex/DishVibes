@@ -1,5 +1,15 @@
-export { loginSchema, signupSchema } from './auth';
-export type { LoginValues, SignupValues } from './auth';
+export {
+  forgotPasswordSchema,
+  loginSchema,
+  resetPasswordSchema,
+  signupSchema,
+} from './auth';
+export type {
+  ForgotPasswordValues,
+  LoginValues,
+  ResetPasswordValues,
+  SignupValues,
+} from './auth';
 export { createUserSchema, editUserSchema } from './user';
 export type { CreateUserValues, EditUserValues } from './user';
 export {

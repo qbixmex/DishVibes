@@ -1,15 +1,14 @@
 'use client';
 
 import { useTransition } from 'react';
-import { useRouter } from 'next/navigation';
 import { LogOut } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { authClient } from '@/lib/auth-client';
+import { hardRedirect } from '@/lib/navigation';
 
 export const SignOut = () => {
-  const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
   const handleSignOut = () => {
@@ -23,8 +22,7 @@ export const SignOut = () => {
         }
 
         toast.success('Signed out successfully');
-        router.push('/auth/login');
-        router.refresh();
+        hardRedirect('/auth/login');
       } catch {
         toast.error('Incorrect Data');
       }

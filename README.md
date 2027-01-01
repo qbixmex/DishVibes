@@ -79,6 +79,36 @@ credentials the upload action reports that image uploads are not configured.
 
 Then install the dependencies with `bun install`.
 
+### Google sign-in
+
+Social sign-in uses Better Auth's Google provider. Create an OAuth client of
+type **Web application** in Google Cloud (Google Auth Platform → Clients) and
+copy its credentials into `.env`:
+
+| Variable | Description |
+| --- | --- |
+| `GOOGLE_CLIENT_ID` | OAuth client ID from Google Cloud. |
+| `GOOGLE_CLIENT_SECRET` | OAuth client secret. Keep it server-side only. |
+
+Register these URLs on the OAuth client:
+
+- **Authorized JavaScript origins**: `http://localhost:3000` in development and
+  `https://<your-domain>` in production.
+- **Authorized redirect URIs**:
+  `http://localhost:3000/api/auth/callback/google` in development and
+  `https://<your-domain>/api/auth/callback/google` in production.
+  `https://<your-domain>` is a placeholder: replace it with the real domain
+  before deploying.
+
+`BETTER_AUTH_URL` must match the origin the app is served from. While the
+Google app is in **Testing** status, only emails added as **Test users** can
+sign in; publish the app to allow any Google account.
+
+After Google redirects back, `/auth/callback` sends admins to the dashboard and
+regular users to their profile, respecting a safe `next` path. Existing
+email/password accounts are automatically linked when Google returns a
+verified email for the same address.
+
 ### Real-time order notifications
 
 New orders are pushed to the admin panel through
