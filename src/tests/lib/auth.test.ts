@@ -65,6 +65,18 @@ type ResetPasswordUser = {
 };
 
 type AuthConfig = {
+  socialProviders?: {
+    google?: {
+      clientId: string;
+      clientSecret: string;
+    };
+  };
+  account?: {
+    accountLinking?: {
+      enabled?: boolean;
+      trustedProviders?: string[];
+    };
+  };
   emailAndPassword: {
     resetPasswordTokenExpiresIn?: number;
     revokeSessionsOnPasswordReset?: boolean;
@@ -91,6 +103,22 @@ const activeUser: ResetPasswordUser = {
 
 const resetUrl =
   'http://localhost:3000/api/auth/reset-password/token_123?callbackURL=%2Fauth%2Freset-password';
+
+describe('Tests on auth social provider configuration', () => {
+  test('Should configure the Google provider from environment variables', () => {
+    expect(config.socialProviders?.google).toEqual({
+      clientId: process.env.GOOGLE_CLIENT_ID ?? '',
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? '',
+    });
+  });
+
+  test('Should link existing accounts from trusted Google emails', () => {
+    expect(config.account?.accountLinking).toEqual({
+      enabled: true,
+      trustedProviders: ['google'],
+    });
+  });
+});
 
 describe('Tests on auth reset password configuration', () => {
   beforeEach(() => {

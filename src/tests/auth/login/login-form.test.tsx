@@ -3,17 +3,14 @@ import userEvent from '@testing-library/user-event';
 import { LoginForm } from '@/app/auth/login/login-form';
 
 const mocks = vi.hoisted(() => ({
-  replace: vi.fn(),
-  refresh: vi.fn(),
+  hardRedirect: vi.fn(),
   signInEmail: vi.fn(),
+  signInSocial: vi.fn(),
   sendVerificationEmail: vi.fn(),
 }));
 
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({
-    replace: mocks.replace,
-    refresh: mocks.refresh,
-  }),
+vi.mock('@/lib/navigation', () => ({
+  hardRedirect: mocks.hardRedirect,
 }));
 
 vi.mock('sonner', () => ({
@@ -27,6 +24,7 @@ vi.mock('@/lib/auth-client', () => ({
   authClient: {
     signIn: {
       email: mocks.signInEmail,
+      social: mocks.signInSocial,
     },
     sendVerificationEmail: mocks.sendVerificationEmail,
   },
@@ -130,7 +128,7 @@ describe('Tests on <LoginForm /> component', () => {
       expect(toast.error).toHaveBeenCalledWith('Incorrect Data');
     });
     expect(toast.success).not.toHaveBeenCalled();
-    expect(mocks.replace).not.toHaveBeenCalled();
+    expect(mocks.hardRedirect).not.toHaveBeenCalled();
   });
 
   test('Should offer to resend the verification email when the account is not verified', async () => {
@@ -156,7 +154,7 @@ describe('Tests on <LoginForm /> component', () => {
       screen.getByRole('button', { name: /resend verification email/i }),
     ).toBeInTheDocument();
     expect(toast.error).not.toHaveBeenCalled();
-    expect(mocks.replace).not.toHaveBeenCalled();
+    expect(mocks.hardRedirect).not.toHaveBeenCalled();
   });
 
   test('Should resend the verification email and show a success toast', async () => {
@@ -250,8 +248,7 @@ describe('Tests on <LoginForm /> component', () => {
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith('Signed in successfully');
-      expect(mocks.replace).toHaveBeenCalledWith('/admin/dashboard');
-      expect(mocks.refresh).toHaveBeenCalled();
+      expect(mocks.hardRedirect).toHaveBeenCalledWith('/admin/dashboard');
     });
     expect(mocks.signInEmail).toHaveBeenCalledWith(validCredentials);
   });
@@ -265,8 +262,7 @@ describe('Tests on <LoginForm /> component', () => {
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith('Signed in successfully');
-      expect(mocks.replace).toHaveBeenCalledWith('/admin/user/profile');
-      expect(mocks.refresh).toHaveBeenCalled();
+      expect(mocks.hardRedirect).toHaveBeenCalledWith('/admin/user/profile');
     });
   });
 
@@ -309,5 +305,66 @@ describe('Tests on <LoginForm /> component', () => {
     expect(screen.getByRole('status')).toHaveTextContent(
       'You can now sign in with your new password.',
     );
+  });
+
+  test('Should start Google sign-in with the callback route', async () => {
+    const { user } = renderComponent();
+
+    mocks.signInSocial.mockResolvedValue({ data: {}, error: null });
+
+    await user.click(
+      screen.getByRole('button', { name: /continue with google/i }),
+    );
+
+    await waitFor(() => {
+      expect(mocks.signInSocial).toHaveBeenCalledWith({
+        provider: 'google',
+        callbackURL: '/auth/callback',
+      });
+    });
+  });
+
+  test('Should forward a safe next path to the Google callback route', async () => {
+    const { user } = renderComponent({ next: '/admin/dashboard' });
+
+    mocks.signInSocial.mockResolvedValue({ data: {}, error: null });
+
+    await user.click(
+      screen.getByRole('button', { name: /continue with google/i }),
+    );
+
+    await waitFor(() => {
+      expect(mocks.signInSocial).toHaveBeenCalledWith({
+        provider: 'google',
+        callbackURL: '/auth/callback?next=%2Fadmin%2Fdashboard',
+      });
+    });
+  });
+
+  test('Should show a Google access denied message', () => {
+    renderComponent({ googleError: 'access_denied' });
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Could not sign in with Google.',
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'If the app is in Testing mode, add your Google email as a test user and try again.',
+    );
+  });
+
+  test('Should show the Google button pending state while redirecting', async () => {
+    const { user } = renderComponent();
+
+    mocks.signInSocial.mockReturnValue(new Promise(() => {}));
+
+    await user.click(
+      screen.getByRole('button', { name: /continue with google/i }),
+    );
+
+    const redirecting = await screen.findByRole('button', {
+      name: /redirecting/i,
+    });
+
+    expect(redirecting).toBeDisabled();
   });
 });

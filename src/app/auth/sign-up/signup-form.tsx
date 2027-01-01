@@ -8,6 +8,7 @@ import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { signupSchema, type SignupValues } from '@/shared/schemas';
 import { authClient } from '@/lib/auth-client';
+import { GoogleSignInButton } from '@/app/auth/(components)/google-sign-in-button';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -182,9 +183,10 @@ export function SignupForm({ ...props }: React.ComponentProps<typeof Card>) {
                     )
                     : 'Create Account'}
                 </Button>
-                <Button variant="outline" type="button">
-                  Sign up with Google
-                </Button>
+                <GoogleSignInButton
+                  callbackURL="/auth/callback"
+                  label="Sign up with Google"
+                />
                 <FieldDescription className="px-6 text-center">
                   Already have an account ? <Link href="/auth/login">Sign in</Link>
                 </FieldDescription>

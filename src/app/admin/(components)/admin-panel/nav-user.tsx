@@ -24,6 +24,7 @@ import {
 import { EllipsisVerticalIcon, CircleUserRoundIcon, LogOutIcon } from "lucide-react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
+import { hardRedirect } from "@/lib/navigation";
 import { USER_ROUTES } from "@/shared/constants/user.routes";
 
 export function NavUser({
@@ -57,8 +58,7 @@ export function NavUser({
       }
 
       toast.success("Signed out successfully");
-      router.push("/auth/login");
-      router.refresh();
+      hardRedirect("/auth/login");
     } catch {
       toast.error("Incorrect Data");
     }

@@ -6,12 +6,15 @@ vi.mock('@/app/auth/login/login-form', () => ({
   LoginForm: ({
     next,
     resetSuccess,
+    googleError,
   }: {
     next?: string;
     resetSuccess?: boolean;
+    googleError?: string;
   }) => (
     <div data-testid="login-form">
-      next:{String(next)} reset:{String(resetSuccess)}
+      next:{String(next)} reset:{String(resetSuccess)} googleError:
+      {String(googleError)}
     </div>
   ),
 }));
@@ -46,11 +49,20 @@ describe('Tests on <LoginPage /> page', () => {
       Promise.resolve({
         next: ['/admin/dashboard', '/admin/users'],
         reset: ['success', 'success'],
+        error: ['access_denied', 'google'],
       }),
     );
 
     expect(screen.getByTestId('login-form')).toHaveTextContent(
-      'next:undefined reset:false',
+      'next:undefined reset:false googleError:undefined',
+    );
+  });
+
+  test('Should pass the Google error search param to the form', async () => {
+    await renderPage(Promise.resolve({ error: 'access_denied' }));
+
+    expect(screen.getByTestId('login-form')).toHaveTextContent(
+      'googleError:access_denied',
     );
   });
 });

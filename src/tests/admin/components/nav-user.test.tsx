@@ -5,15 +5,18 @@ import { NavUser } from '@/app/admin/(components)/admin-panel/nav-user';
 
 const mocks = vi.hoisted(() => ({
   push: vi.fn(),
-  refresh: vi.fn(),
+  hardRedirect: vi.fn(),
   signOut: vi.fn(),
 }));
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({
     push: mocks.push,
-    refresh: mocks.refresh,
   }),
+}));
+
+vi.mock('@/lib/navigation', () => ({
+  hardRedirect: mocks.hardRedirect,
 }));
 
 vi.mock('sonner', () => ({
@@ -73,8 +76,7 @@ describe('Tests on <NavUser /> sidebar component', () => {
     await waitFor(() => {
       expect(mocks.signOut).toHaveBeenCalledTimes(1);
       expect(toast.success).toHaveBeenCalledWith('Signed out successfully');
-      expect(mocks.push).toHaveBeenCalledWith('/auth/login');
-      expect(mocks.refresh).toHaveBeenCalled();
+      expect(mocks.hardRedirect).toHaveBeenCalledWith('/auth/login');
     });
   });
 });

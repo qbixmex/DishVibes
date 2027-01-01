@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
@@ -12,6 +11,8 @@ import { loginSchema, type LoginValues } from '@/shared/schemas';
 import { ADMIN_ROUTES } from '@/shared/constants/admin.routes';
 import { USER_ROUTES } from '@/shared/constants/user.routes';
 import { authClient } from '@/lib/auth-client';
+import { hardRedirect } from '@/lib/navigation';
+import { GoogleSignInButton } from '@/app/auth/(components)/google-sign-in-button';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -34,15 +35,16 @@ import { PasswordInput } from '@/components/ui/password-input';
 type Props = React.ComponentProps<'div'> & Readonly<{
   next?: string;
   resetSuccess?: boolean;
+  googleError?: string;
 }>;
 
 export function LoginForm({
   className,
   next,
   resetSuccess,
+  googleError,
   ...props
 }: Props) {
-  const router = useRouter();
   const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
   const [isResending, setIsResending] = useState(false);
 
@@ -108,14 +110,17 @@ export function LoginForm({
           (!isAdmin && next.startsWith(USER_ROUTES.PROFILE)));
 
       toast.success('Signed in successfully');
-      router.replace(canUseNext ? next : defaultTarget);
-      router.refresh();
+      hardRedirect(canUseNext ? next : defaultTarget);
     } catch {
       toast.error('Incorrect Data');
     }
   };
 
   const { isSubmitting } = form.formState;
+  const googleCallbackURL =
+    typeof next === 'string' && next.startsWith('/')
+      ? `/auth/callback?next=${encodeURIComponent(next)}`
+      : '/auth/callback';
 
   return (
     <div className={cn('flex flex-col gap-6', className)} {...props}>
@@ -128,6 +133,19 @@ export function LoginForm({
         </CardHeader>
         <CardContent>
           <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
+            {googleError && (
+              <div
+                role="alert"
+                className="mb-4 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm"
+              >
+                <p className="font-medium">Could not sign in with Google.</p>
+                <p className="text-muted-foreground">
+                  {googleError === 'access_denied'
+                    ? 'Access was denied. If the app is in Testing mode, add your Google email as a test user and try again.'
+                    : 'Please try again.'}
+                </p>
+              </div>
+            )}
             {resetSuccess && (
               <div
                 role="status"
@@ -222,6 +240,7 @@ export function LoginForm({
                     )
                     : 'Login'}
                 </Button>
+                <GoogleSignInButton callbackURL={googleCallbackURL} />
                 <FieldDescription className="text-center">
                   Don&apos;t have an account? <Link href="/auth/sign-up">Sign up</Link>
                 </FieldDescription>

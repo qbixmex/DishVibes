@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   push: vi.fn(),
   refresh: vi.fn(),
   signUpEmail: vi.fn(),
+  signInSocial: vi.fn(),
 }));
 
 vi.mock('next/navigation', () => ({
@@ -26,6 +27,9 @@ vi.mock('@/lib/auth-client', () => ({
   authClient: {
     signUp: {
       email: mocks.signUpEmail,
+    },
+    signIn: {
+      social: mocks.signInSocial,
     },
   },
 }));
@@ -301,6 +305,23 @@ describe('Tests on <SignupForm /> component', () => {
     });
     expect(toast.success).not.toHaveBeenCalled();
     expect(mocks.push).not.toHaveBeenCalled();
+  });
+
+  test('Should start Google sign-up with the callback route', async () => {
+    const { user } = renderComponent();
+
+    mocks.signInSocial.mockResolvedValue({ data: {}, error: null });
+
+    await user.click(
+      screen.getByRole('button', { name: /sign up with google/i }),
+    );
+
+    await waitFor(() => {
+      expect(mocks.signInSocial).toHaveBeenCalledWith({
+        provider: 'google',
+        callbackURL: '/auth/callback',
+      });
+    });
   });
 
   test('Should toggle password and confirmation visibility independently', async () => {
