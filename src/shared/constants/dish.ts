@@ -18,6 +18,19 @@ const CATEGORY_DISHES_PER_PAGE_OPTIONS: readonly DishesPerPage[] = [
   'all',
 ];
 
+/**
+ * Returns the page sizes supported by the admin dishes table.
+ *
+ * The list depends on the context: inside a category the table offers fewer
+ * options (no 50 or 100) to keep the category view compact.
+ *
+ * @param hasCategory - `true` when the table is filtered to a single category.
+ * @returns The supported page sizes for that context.
+ *
+ * @example
+ * getDishesPerPageOptions(false); // [8, 12, 24, 50, 100, 'all']
+ * getDishesPerPageOptions(true); // [8, 12, 24, 'all']
+ */
 export const getDishesPerPageOptions = (
   hasCategory: boolean,
 ): readonly DishesPerPage[] =>
@@ -25,6 +38,23 @@ export const getDishesPerPageOptions = (
     ? CATEGORY_DISHES_PER_PAGE_OPTIONS
     : ALL_DISHES_PER_PAGE_OPTIONS;
 
+/**
+ * Normalizes an untrusted page size into a supported dishes page size.
+ *
+ * Validates against `getDishesPerPageOptions(hasCategory)`, so a value that is
+ * valid in the global table (such as `50`) falls back to
+ * `DEFAULT_DISHES_PER_PAGE` inside a category. Accepts numbers and strings,
+ * trims and lowercases strings, and never throws.
+ *
+ * @param value - Raw page size coming from the URL or a form.
+ * @param hasCategory - `true` when the table is filtered to a single category.
+ * @returns The matching option, or `DEFAULT_DISHES_PER_PAGE` when the value is not supported.
+ *
+ * @example
+ * resolveDishesPerPage('24', false); // 24
+ * resolveDishesPerPage('50', true); // 8
+ * resolveDishesPerPage('all', true); // 'all'
+ */
 export const resolveDishesPerPage = (
   value: unknown,
   hasCategory: boolean,

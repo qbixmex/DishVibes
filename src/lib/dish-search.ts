@@ -11,8 +11,17 @@ export const SEARCH_RESULT_LIMIT = 8;
 const DIACRITICS = /[\u0300-\u036f]/g;
 
 /**
- * Prepares text for comparison: removes accents, lowercases it and collapses
- * the whitespace so "  Hamburgüesa " matches "hamburguesa".
+ * Prepares text for search comparisons.
+ *
+ * Removes accents, lowercases the text and collapses the whitespace so
+ * "  Hamburgüesa " matches "hamburguesa". Pure and synchronous; used by both
+ * category resolution and dish scoring.
+ *
+ * @param value - Text to normalize.
+ * @returns The normalized text ready for comparison.
+ *
+ * @example
+ * normalizeSearchText('  Hamburgüesa '); // "hamburguesa"
  */
 export const normalizeSearchText = (value: string): string => {
   return value
@@ -39,9 +48,20 @@ const categoryMatches = (
 };
 
 /**
- * Finds the category a term refers to, either by its name or one of its
- * aliases ("hamburguers" resolves to Burgers). Returns `null` when the term
- * does not point at a single category.
+ * Finds the category a search term refers to.
+ *
+ * Compares the normalized term against each category name, slug and aliases
+ * using a prefix match in both directions, so "hamburguers" resolves to
+ * Burgers. The category with the longest matching candidate wins (the first one
+ * wins a tie); terms shorter than two characters resolve to `null`.
+ *
+ * @param categories - Categories to search.
+ * @param term - Raw search term typed by the user.
+ * @returns The best matching category, or `null` when the term does not point at one.
+ *
+ * @example
+ * resolveCategoryFromTerm(categories, 'pizzas')?.slug; // "pizzas"
+ * resolveCategoryFromTerm(categories, 'x'); // null
  */
 export const resolveCategoryFromTerm = (
   categories: readonly PublicCategory[],
@@ -114,8 +134,26 @@ export type DishSearchResults = Readonly<{
 }>;
 
 /**
- * Searches the active dish catalog by dish name and category name. An empty
- * term returns the featured dishes shown under "Popular right now".
+ * Searches the active dish catalog by dish name and category.
+ *
+ * Matching is ranked: dish names that start with the term come first, then
+ * names that contain it, then dishes that belong to the resolved category (or
+ * are featured when the category is the `'featured'` pseudo-category). Ties
+ * keep the original catalog order. An empty term returns the featured dishes
+ * with `isPopular: true` and no `seeAllHref`; otherwise `seeAllHref` points to
+ * the menu filtered by category or search term and is `null` when there are no
+ * matches. The function is pure, so it runs on server or client.
+ *
+ * @param categories - Categories used to resolve the term and check membership.
+ * @param dishes - Active dish catalog to filter.
+ * @param [term] - Raw search term; empty or `null` returns the featured dishes.
+ * @returns The matches with `term`, resolved `category`, `total`, `seeAllHref` and `isPopular`.
+ *
+ * @example
+ * const results = searchDishes(categories, dishes, 'burger');
+ *
+ * results.dishes.forEach((dish) => console.log(dish.name));
+ * console.log(results.total, results.seeAllHref);
  */
 export const searchDishes = (
   categories: readonly PublicCategory[],

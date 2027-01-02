@@ -180,5 +180,20 @@ export const CATEGORY_ICON_GROUPS: readonly CategoryIconGroup[] = [
 
 export const DEFAULT_CATEGORY_ICON: CategoryIconName = 'UtensilsCrossed';
 
+/**
+ * Type guard that checks whether a value is a known category icon name.
+ *
+ * Used to validate icon values coming from the database or a form before
+ * rendering them with `CATEGORY_ICONS`, so an unknown value can fall back to
+ * `DEFAULT_CATEGORY_ICON` instead of crashing the picker.
+ *
+ * @param value - Icon name to validate.
+ * @returns `true` when the value is a key of `CATEGORY_ICONS`.
+ *
+ * @example
+ * const icon = isCategoryIconName(category.icon)
+ *   ? category.icon
+ *   : DEFAULT_CATEGORY_ICON;
+ */
 export const isCategoryIconName = (value: string): value is CategoryIconName =>
   value in CATEGORY_ICONS;

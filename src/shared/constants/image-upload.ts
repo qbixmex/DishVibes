@@ -24,6 +24,24 @@ export type ImageUploadOptions = Readonly<{
 const DEFAULT_MAX_SIZE_IN_MB = 2;
 const DEFAULT_TYPE_LABEL = 'JPEG, PNG, WebP or AVIF';
 
+/**
+ * Builds the size, type and message constraints used by image upload fields.
+ *
+ * The limits are shared by the client validator, the hidden file input and the
+ * error messages, so they stay consistent. Defaults match the dish and user
+ * image constants: 2 MB, JPEG/PNG/WebP/AVIF. `maxSize` is returned in bytes
+ * while `maxSizeLabel` is the human readable `"N MB"` string. Pure and safe to
+ * call at module scope in both server and client code.
+ *
+ * @param [options] - Overrides: `maxSizeInMb` (defaults to 2), `acceptedTypes` and the `typeLabel` used in the error message.
+ * @returns The computed `maxSize`, `maxSizeLabel`, `acceptedTypes`, `accept` attribute value and the three error messages.
+ *
+ * @example
+ * const constraints = createImageUploadConstraints({ maxSizeInMb: 5 });
+ *
+ * console.log(constraints.maxSize); // 5242880
+ * console.log(constraints.sizeError); // "The image exceeds the 5 MB limit"
+ */
 export const createImageUploadConstraints = (
   options: ImageUploadOptions = {},
 ): ImageUploadConstraints => {

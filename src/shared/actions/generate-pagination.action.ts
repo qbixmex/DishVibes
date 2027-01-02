@@ -1,3 +1,21 @@
+/**
+ * Builds the page sequence rendered by the pagination component.
+ *
+ * Up to seven pages are listed in full. With more pages, the sequence keeps the
+ * first and last pages and a small window around the current one, filling the
+ * gaps with `'...'` so the control stays a fixed width. The function assumes
+ * `currentPage` is within `1..totalPages` and does not clamp invalid input, so
+ * validate the page before calling it.
+ *
+ * @param currentPage - 1-based page currently displayed.
+ * @param totalPages - Total number of pages available.
+ * @returns Ordered page numbers with `'...'` placeholders.
+ *
+ * @example
+ * generatePagination(1, 3); // [1, 2, 3]
+ * generatePagination(2, 10); // [1, 2, 3, '...', 9, 10]
+ * generatePagination(5, 10); // [1, '...', 4, 5, 6, '...', 10]
+ */
 export const generatePagination = (currentPage: number, totalPages: number) => {
   // If the total number of pages is 7 or less,
   // display all pages without any ellipsis.

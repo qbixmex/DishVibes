@@ -138,5 +138,20 @@ export const COMMON_PASSWORDS = [
 
 const COMMON_PASSWORDS_SET = new Set<string>(COMMON_PASSWORDS);
 
+/**
+ * Checks a password against the bundled list of common passwords.
+ *
+ * The comparison is case-insensitive and ignores surrounding whitespace, and it
+ * uses a prebuilt `Set` so the check is O(1). It is meant for password
+ * validation, not for blocking legitimate users: treat a match as "too weak"
+ * and reject it in the schema.
+ *
+ * @param password - Candidate password to check.
+ * @returns `true` when the password is in `COMMON_PASSWORDS`.
+ *
+ * @example
+ * isCommonPassword('Passw0rd'); // true
+ * isCommonPassword('correct horse battery staple'); // false
+ */
 export const isCommonPassword = (password: string): boolean =>
   COMMON_PASSWORDS_SET.has(password.trim().toLowerCase());
