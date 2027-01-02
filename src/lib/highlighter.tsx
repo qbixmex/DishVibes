@@ -64,8 +64,27 @@ function getLanguage(language: string) {
   return aliases[name] ?? null;
 }
 
-// Loads a language and returns a highlighter for it, or null for a language
-// that is not listed.
+/**
+ * Loads (and caches) the Shiki highlighter for a language.
+ *
+ * The Shiki core instance is created once per module and each language grammar
+ * is imported lazily on first use, so unsupported languages cost nothing.
+ * Accepts the short aliases listed in the module (for example `ts`, `js`,
+ * `sh`) plus the special `ansi` language, which is tokenized line by line
+ * without grammar state. Returns `null` for any language that is not listed
+ * instead of throwing.
+ *
+ * @param language - Language name or alias, case-insensitive.
+ * @returns An object whose `highlight` returns one React node array per line plus the grammar state to continue streaming, or `null` when the language is not supported.
+ *
+ * @example
+ * const highlighter = await loadHighlighter('ts');
+ *
+ * if (highlighter) {
+ *   const { lines, state } = highlighter.highlight('const total = 1;');
+ *   console.log(lines, state);
+ * }
+ */
 export async function loadHighlighter(language: string) {
   const lang = getLanguage(language);
 
@@ -116,7 +135,25 @@ export async function loadHighlighter(language: string) {
   };
 }
 
-// Returns one React node per line, or null for a language that is not listed.
+/**
+ * Highlights a code snippet into React nodes, one array per line.
+ *
+ * Convenience wrapper around `loadHighlighter`: it loads the language on demand
+ * and highlights the whole snippet in one pass, so it cannot continue from a
+ * previous grammar state. Returns `null` when the language is not supported, so
+ * callers can fall back to plain text.
+ *
+ * @param code - Source code to highlight.
+ * @param language - Language name or alias, case-insensitive.
+ * @returns One array of highlighted React nodes per line, or `null` for an unsupported language.
+ *
+ * @example
+ * const lines = await highlightCode('const total = 1;', 'ts');
+ *
+ * if (lines) {
+ *   lines.forEach((line, index) => console.log(index, line));
+ * }
+ */
 export async function highlightCode(code: string, language: string) {
   const highlighter = await loadHighlighter(language);
 

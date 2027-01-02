@@ -1,3 +1,7 @@
+vi.mock('@/app/(public)/contact/(actions)/send-contact-message.action', () => ({
+  sendContactMessageAction: vi.fn(),
+}));
+
 import ContactPage from '@/app/(public)/contact/page';
 import { render, screen } from '@testing-library/react';
 import { CONTACT_INFO } from '@/shared/data/contact';

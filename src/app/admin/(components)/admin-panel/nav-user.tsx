@@ -11,7 +11,6 @@ import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -29,6 +28,7 @@ import { USER_ROUTES } from "@/shared/constants/user.routes";
 
 export function NavUser({
   user,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   isAdmin = true,
 }: {
   user: {

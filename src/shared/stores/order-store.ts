@@ -10,7 +10,20 @@ import {
 } from '@/shared/constants/order';
 export type AddOrderLineInput = Omit<OrderLine, 'lineId'>;
 
-/** Keeps only the dish fields needed to render an order line. */
+/**
+ * Keeps only the dish fields needed to render an order line.
+ *
+ * Copies the identifying and display/price fields into a plain snapshot, so
+ * extra properties of the source object are dropped before the line is persisted
+ * to `localStorage`. Pure and safe to use on the server or the client.
+ *
+ * @param dish - Dish to copy.
+ * @returns A new snapshot with `id`, `name`, `slug`, `imageUrl`, `description` and `price`.
+ *
+ * @example
+ * const snapshot = toOrderDishSnapshot(dish);
+ * addLine({ dishId: snapshot.id, dish: snapshot, quantity: 2, specialInstructions: '' });
+ */
 export const toOrderDishSnapshot = (dish: OrderDishSnapshot): OrderDishSnapshot => ({
   id: dish.id,
   name: dish.name,
@@ -63,6 +76,27 @@ const serverStorage: StateStorage = {
   removeItem: () => undefined,
 };
 
+/**
+ * Zustand store holding the customer's order, persisted in `localStorage`.
+ *
+ * Only `lines` and `promoCode` are persisted, under `ORDER_STORAGE_KEY` and
+ * `ORDER_STORAGE_VERSION`. Hydration is skipped on the server and in the first
+ * client render (`skipHydration`), and the store uses a no-op storage when
+ * `window` is undefined so server rendering never touches `localStorage`;
+ * `hydrated` turns `true` once rehydration finishes. Adding a line with the
+ * same dish and special instructions merges quantities, and every quantity is
+ * clamped between `MIN_QUANTITY` and `MAX_QUANTITY`. `applyPromo` normalizes
+ * the code and returns `false` for unknown codes.
+ *
+ * @example
+ * const { addLine, applyPromo, clearOrder } = useOrderStore.getState();
+ *
+ * addLine({ dishId: dish.id, dish, quantity: 2, specialInstructions: '' });
+ * const applied = applyPromo('DISH10'); // true
+ *
+ * // In a client component, subscribe to a slice instead of the whole store:
+ * // const lineCount = useOrderStore((state) => state.lines.length);
+ */
 export const useOrderStore = create<OrderState>()(
   persist(
     (set, get) => ({
