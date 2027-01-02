@@ -8,14 +8,12 @@ import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
-  SidebarGroup,
-  SidebarGroupContent,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { CircleUserRoundIcon, Utensils } from "lucide-react";
+import { Utensils } from "lucide-react";
 import { user as defaultUser } from "./data";
 import { NavUser } from "./nav-user";
 import { ADMIN_ROUTES } from "@/shared/constants/admin.routes";

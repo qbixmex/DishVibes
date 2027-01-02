@@ -1,0 +1,52 @@
+@reference "#globals";
+
+.page {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  padding: --spacing(4);
+
+  @variant lg {
+    padding: --spacing(6);
+  }
+}
+
+.card {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+}
+
+.header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: --spacing(4);
+}
+
+.title {
+  font-size: var(--text-2xl);
+  line-height: var(--text-2xl--line-height);
+  font-weight: 700;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: --spacing(5);
+}
+
+.content {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+}
+
+.hint {
+  margin-bottom: --spacing(4);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  color: var(--color-muted-foreground);
+}

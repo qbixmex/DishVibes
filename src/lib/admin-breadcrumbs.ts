@@ -42,13 +42,22 @@ const decodeSegment = (segment: string): string => {
 /**
  * Builds the breadcrumb items for a path inside the admin area.
  *
- * ```ts
+ * Known admin segments (`dishes`, `orders`, `mails`, …) get a readable label
+ * and a link to their section; unknown segments are URL-decoded and rendered as
+ * plain text, which is the case for ids. Only the last item is marked as
+ * `isCurrent`. The profile routes are handled separately, and any other path is
+ * split after the `/admin` prefix. Pure and synchronous; `href` is `null` for
+ * items that cannot be navigated to.
+ *
+ * @param pathname - Current pathname, for example `/admin/dishes/123`.
+ * @returns Breadcrumb items in display order.
+ *
+ * @example
  * buildAdminBreadcrumbs('/admin/dishes/123');
  * // [
  * //   { label: 'Dishes', href: '/admin/dishes', isCurrent: false },
  * //   { label: '123', href: null, isCurrent: true },
  * // ]
- * ```
  */
 export const buildAdminBreadcrumbs = (
   pathname: string,
