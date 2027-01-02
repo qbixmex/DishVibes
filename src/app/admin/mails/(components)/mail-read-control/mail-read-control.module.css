@@ -1,0 +1,30 @@
+@reference "#globals";
+
+.root {
+  display: flex;
+  align-items: center;
+  gap: --spacing(2);
+}
+
+.readStatus,
+.unreadStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: --spacing(1);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  font-weight: 600;
+
+  & svg {
+    width: --spacing(4);
+    height: --spacing(4);
+  }
+}
+
+.readStatus {
+  color: var(--color-muted-foreground);
+}
+
+.unreadStatus {
+  color: var(--color-primary);
+}

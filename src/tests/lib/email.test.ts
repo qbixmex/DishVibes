@@ -13,6 +13,7 @@ vi.mock('resend', () => ({
 }));
 
 import {
+  sendContactMessageEmail,
   sendPasswordChangedEmail,
   sendPasswordResetEmail,
   sendVerificationEmail,
@@ -232,5 +233,73 @@ describe('Tests on sendPasswordChangedEmail()', () => {
         to: 'john.doe@example.com',
       }),
     ).rejects.toThrow('Failed to send password changed email');
+  });
+});
+
+describe('Tests on sendContactMessageEmail()', () => {
+  const contactMessage = {
+    fullName: 'Jane Doe',
+    email: 'jane@example.com',
+    phone: '+1 232-555-1232',
+    message: 'Hello <script>alert("x")</script> & welcome',
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    process.env.RESEND_API_KEY = 're_test_key';
+    process.env.EMAIL_FROM = 'Dish Vibes <onboarding@resend.dev>';
+    process.env.CONTACT_EMAIL = 'contact@dishvibes.com';
+    mocks.send.mockResolvedValue({ data: { id: 'email_123' }, error: null });
+  });
+
+  afterEach(() => {
+    process.env = { ...originalEnv };
+  });
+
+  test('Should send the contact message to the configured recipient with reply-to', async () => {
+    await sendContactMessageEmail(contactMessage);
+
+    expect(mocks.send).toHaveBeenCalledTimes(1);
+    expect(mocks.send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        from: 'Dish Vibes <onboarding@resend.dev>',
+        to: 'contact@dishvibes.com',
+        replyTo: 'jane@example.com',
+        subject: 'New contact message from Jane Doe',
+      }),
+    );
+  });
+
+  test('Should escape user input in the html body and keep the raw message in text', async () => {
+    await sendContactMessageEmail(contactMessage);
+
+    const payload = mocks.send.mock.calls[0][0];
+
+    expect(payload.html).toContain(
+      'Hello &lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp; welcome',
+    );
+    expect(payload.html).not.toContain('<script>');
+    expect(payload.text).toContain(contactMessage.message);
+    expect(payload.text).toContain('jane@example.com');
+  });
+
+  test('Should throw when the contact recipient is missing', async () => {
+    delete process.env.CONTACT_EMAIL;
+
+    await expect(
+      sendContactMessageEmail(contactMessage),
+    ).rejects.toThrow('Missing contact email configuration');
+    expect(mocks.send).not.toHaveBeenCalled();
+  });
+
+  test('Should throw when Resend returns an error', async () => {
+    mocks.send.mockResolvedValue({
+      data: null,
+      error: { name: 'validation_error', message: 'Invalid sender address' },
+    });
+
+    await expect(
+      sendContactMessageEmail(contactMessage),
+    ).rejects.toThrow('Failed to send contact message email');
   });
 });

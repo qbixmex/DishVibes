@@ -14,6 +14,27 @@ export const CONTACT_FORM_DEFAULT_VALUES: ContactValues = {
   message: '',
 };
 
+/**
+ * Client hook that wires the contact form to its validation schema and action.
+ *
+ * Configures react-hook-form with `contactSchema` and
+ * `CONTACT_FORM_DEFAULT_VALUES`, then submits the values as `FormData` to
+ * `sendContactMessageAction`. On failure it shows an error toast with the
+ * message returned by the action and keeps the entered values; on success it
+ * resets the form to the defaults and shows a confirmation toast. The hook is
+ * client-only because it relies on `toast` and react-hook-form.
+ *
+ * @returns The react-hook-form instance and the submit handler to pass to the form.
+ *
+ * @example
+ * const { form, onSubmit } = useContactForm();
+ *
+ * return (
+ *   <form onSubmit={form.handleSubmit(onSubmit)}>
+ *     <button type="submit">Send message</button>
+ *   </form>
+ * );
+ */
 export const useContactForm = () => {
   const form = useForm<ContactValues>({
     resolver: zodResolver(contactSchema),

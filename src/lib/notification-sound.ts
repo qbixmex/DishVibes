@@ -51,8 +51,20 @@ const playChime = (context: AudioContext): void => {
 };
 
 /**
- * Browsers keep the AudioContext suspended until the page receives a user
- * gesture. Call this from a pointer/key handler to unlock the sound.
+ * Unlocks the browser `AudioContext` so notification sounds can play later.
+ *
+ * Browsers keep the `AudioContext` suspended until the page receives a user
+ * gesture, so call this from a pointer or key handler. The context is created
+ * once and cached for the lifetime of the module. Silent no-op when there is no
+ * window (server rendering), when Web Audio is unavailable, or when resuming
+ * fails or is rejected.
+ *
+ * @returns This helper only touches the browser audio context.
+ *
+ * @example
+ * <button type="button" onClick={() => unlockNotificationSound()}>
+ *   Enable order sounds
+ * </button>
  */
 export const unlockNotificationSound = (): void => {
   const context = getAudioContext();
@@ -66,7 +78,19 @@ export const unlockNotificationSound = (): void => {
 
 /**
  * Plays the two-tone chime used when a new order arrives.
- * Silently does nothing when Web Audio is unavailable or still blocked.
+ *
+ * Client-only and browser-only. When the shared `AudioContext` is suspended it
+ * tries to resume it first and plays the chime on success, swallowing the
+ * rejection; if Web Audio is unavailable or the context is closed it silently
+ * does nothing. Call `unlockNotificationSound` from a user gesture to avoid the
+ * blocked state.
+ *
+ * @returns This helper only schedules audio playback.
+ *
+ * @example
+ * socket.on('order:new', () => {
+ *   playNewOrderSound();
+ * });
  */
 export const playNewOrderSound = (): void => {
   const context = getAudioContext();

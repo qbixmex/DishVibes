@@ -157,3 +157,17 @@ model OrderItem {
   @@index([orderId])
   @@index([dishId])
 }
+
+model ContactMessage {
+  id        String    @id @default(cuid())
+  fullName  String    @db.VarChar(50)
+  email     String    @db.VarChar(120)
+  phone     String    @db.VarChar(50)
+  message   String    @db.VarChar(255)
+  isRead    Boolean   @default(false)
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([isRead])
+  @@index([createdAt])
+}
